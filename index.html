@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>台灣蝴蝶樂園 Taiwan Butterfly Park</title>
+    <meta name="description" content="化身台灣黑熊、石虎或櫻花鉤吻鮭，走一圈台灣形狀的小島，認識蝴蝶的家，和守護牠們的人。" />
+    <meta name="theme-color" content="#f4ecdd" />
+    <link rel="icon" type="image/svg+xml" href="icon.svg" />
+    <!-- the card that LINE, Facebook… show for a shared link; the full address of the picture comes from SITE_URL in
+         src/settings.js (see vite.config.js) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="台灣蝴蝶樂園 Taiwan Butterfly Park" />
+    <meta property="og:description" content="化身台灣的動物，走一圈蝴蝶的家。" />
+    <meta property="og:image" content="share.jpg" />
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <div id="loading">
+      <div class="box">
+        <div class="title">台灣蝴蝶樂園</div>
+        <div class="bar"><div class="fill"></div></div>
+        <div class="msg">載入模型中…</div>
+      </div>
+    </div>
+
+    <div id="hud">
+      <div class="title">台灣蝴蝶樂園 <span>Taiwan Butterfly Park</span></div>
+      <div class="where">—</div>
+      <div class="buttons">
+        <button type="button" id="book-button" title="護蝶手冊（Q）">護蝶手冊</button>
+        <button type="button" id="music" title="大喇叭的音樂（B）">音樂：開</button>
+        <button type="button" id="sound" title="聲音開關（N）">聲音：開</button>
+        <button type="button" id="cast-button" title="換角色（C）">換角色</button>
+      </div>
+    </div>
+
+    <div id="help">
+      <div class="fingers"><b>按住畫面</b> 往手指的方向走</div>
+      <div class="fingers"><b>點浮出來的按鈕</b> 說話、借單車</div>
+      <div class="fingers"><b>點小地圖</b> 直接到想去的景點</div>
+      <div><b>WASD / 方向鍵</b> 走路　<b>Shift</b> 跑步</div>
+      <div><b>按住滑鼠左鍵</b> 往游標方向走</div>
+      <div><b>E</b> 說話、借單車、看雕像（走近時）</div>
+      <div><b>M</b> 大地圖，點景點直接過去</div>
+      <div><b>Q</b> 護蝶手冊　<b>C</b> 換角色　<b>B</b> 音樂　<b>N</b> 聲音</div>
+      <div><b>L</b> 地名標籤開關　<b>H</b> 隱藏說明</div>
+      <div><b>P</b> 切換畫風（水彩／卡通）</div>
+      <div class="pos"></div>
+    </div>
+
+    <!-- the opening: what this park is about (docs/08_作品定義與蝴蝶故事.md) -->
+    <div id="intro">
+      <div class="card">
+        <div class="kicker">歡迎來到・Welcome to</div>
+        <h1>台灣蝴蝶王國</h1>
+        <div class="en-title">Taiwan, the Butterfly Kingdom</div>
+        <div class="stats">
+          <div><b>400</b>多種蝴蝶<small>400+ butterfly species</small></div>
+          <div><b>50</b>多種只有台灣有<small>50+ found only in Taiwan</small></div>
+        </div>
+        <p class="story">1960 到 1975 年，台灣每年有超過 2,000 萬隻蝴蝶被捕來加工外銷；今天，台灣人會為了讓紫斑蝶通過，封閉國道車道。</p>
+        <p class="story en">Taiwan once caught over 20 million butterflies a year for export. Today it closes freeway lanes to let them fly by.</p>
+        <div class="tagline">選一位台灣的動物朋友，陪你走一圈蝴蝶的家。</div>
+        <div class="cast"></div>
+        <button type="button" class="go">開始走走 <small>Start</small> ▸</button>
+        <div class="keys">也可以按 Enter 開始</div>
+      </div>
+    </div>
+
+    <!-- next stop, in story order, and the card each zone shows when you walk near it (src/stories.js) -->
+    <div id="guide"></div>
+    <div id="toast"></div>
+    <div id="story">
+      <button type="button" class="close" aria-label="關閉">×</button>
+      <div class="head"><div class="name"></div><div class="theme"></div></div>
+      <div class="who">
+        <div class="pic"></div>
+        <div><div class="bf"></div><div class="home"></div></div>
+      </div>
+      <p class="zh"></p>
+      <p class="en"></p>
+      <button type="button" class="try"></button>
+      <div class="foot"><span class="take">保護植物，就是保護蝴蝶。</span><span class="count"></span></div>
+    </div>
+
+    <!-- the hands-on scene of each zone (src/play.js): the button and the taps that float over the scene,
+         and the panel with the words and choices -->
+    <div id="play-marks"></div>
+    <div id="play" role="dialog" aria-label="動手試試">
+      <div class="head"><span class="name"></span><button type="button" class="leave">離開 ×</button></div>
+      <p class="zh" aria-live="polite"></p>
+      <p class="en"></p>
+      <div class="range"><input type="range" min="0" step="1" aria-label="時間" /><output></output></div>
+      <div class="row"></div>
+    </div>
+
+    <!-- a talk with a zone's guide (src/guides.js, words in src/quests.js) -->
+    <div id="talk" role="dialog" aria-label="對話">
+      <div class="head"><span class="pic"></span><span class="name"></span><span class="who"></span><button type="button" class="leave">離開 ×</button></div>
+      <p class="zh" aria-live="polite"></p>
+      <p class="en"></p>
+      <div class="row"></div>
+    </div>
+
+    <!-- the bicycle one is riding (src/bike.js) -->
+    <div id="drive"><span><output>0</output> 公里／小時</span><button type="button" class="bell" title="按鈴（空白鍵）">叮鈴</button><button type="button" class="leave">下車 <kbd>E</kbd></button></div>
+
+    <!-- minimap: the whole island, the 8 butterfly homes and where you are (src/minimap.js); after #story
+         so a short window can hide it while a card is open. Big: zoom, drag, click a place to go there -->
+    <div id="minimap" title="小地圖（按 M 放大）">
+      <div class="map">
+        <canvas></canvas>
+        <div class="zoom">
+          <button type="button" class="in" aria-label="放大">＋</button>
+          <button type="button" class="out" aria-label="縮小">－</button>
+          <button type="button" class="all">全島</button>
+        </div>
+      </div>
+      <div class="side">
+        <div class="legend"></div>
+        <div class="places"></div>
+        <small>滾輪放大、拖曳移動，M 關閉</small>
+      </div>
+      <button type="button" class="close" aria-label="關閉地圖">×</button>
+    </div>
+
+    <!-- 護蝶手冊: a stamp for every mission done (src/guides.js) -->
+    <div id="book" role="dialog" aria-label="護蝶手冊">
+      <button type="button" class="close" aria-label="關閉">×</button>
+      <h2>護蝶手冊 <small>Butterfly Keeper’s Book</small></h2>
+      <p class="count"></p>
+      <div class="grid"></div>
+    </div>
+
+    <!-- who the visitor is: the six animals (src/cast.js); the same row is on the opening card -->
+    <div id="cast" role="dialog" aria-label="換角色">
+      <div class="card">
+        <div class="head"><span class="name">換角色</span><button type="button" class="leave">好了 ×</button></div>
+        <div class="cast"></div>
+      </div>
+    </div>
+
+    <!-- 團隊小山丘: where a statue's link goes (src/social.js, links in src/settings.js) -->
+    <div id="link" role="dialog" aria-label="團隊小山丘">
+      <div class="card">
+        <div class="head"><span class="name"></span><button type="button" class="leave">關閉 ×</button></div>
+        <p class="what"></p>
+        <p class="addr"></p>
+        <div class="row"></div>
+      </div>
+    </div>
+
+    <!-- a jump on the map: wet paper, butterflies and the name of the place (src/travel.js) -->
+    <div id="travel" aria-hidden="true"><canvas></canvas><div class="card"></div></div>
+
+    <!-- the ending, once every zone card has been seen (src/ending.js; wording in docs/08) -->
+    <div id="ending">
+      <div class="card">
+        <div class="kicker"></div>
+        <div class="collection"></div>
+        <h1>你也可以</h1>
+        <div class="en-title">You can help too</div>
+        <p class="story">台灣從「捕蝶王國」變成「護蝶王國」，靠的是很多普通人。下一個，可以是你。</p>
+        <p class="story en">Taiwan went from catching butterflies to protecting them, thanks to ordinary people. You can be next.</p>
+        <ol class="acts">
+          <li><b>種對植物</b>種原生的食草和蜜源植物，陽台、校園都可以：毛毛蟲有得吃，蝴蝶有花蜜喝。<small>Plant for them: native host plants and nectar flowers, even on a balcony.</small></li>
+          <li><b>看，不要抓</b>用眼睛和相機收藏蝴蝶，讓牠們繼續飛。<small>Watch, don't catch: keep them in photos, not in boxes.</small></li>
+          <li><b>守護牠們的家</b>支持保護森林和棲地的人，像美濃居民守住黃蝶翠谷、國道為紫斑蝶讓路。<small>Protect their homes: stand with people who save forests, like Meinong's villagers.</small></li>
+        </ol>
+        <div class="tagline">保護植物，就是保護蝴蝶。<small>Protect the plant, protect the butterfly.</small></div>
+        <button type="button" class="go">繼續逛逛 <small>Keep exploring</small> ▸</button>
+        <button type="button" class="restart">從頭再走一次 <small>Start over</small></button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

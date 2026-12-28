@@ -1,0 +1,25 @@
+{
+ "version": "2026-12-28 14:19",
+ "units": "1 unit = 2 m",
+ "axes": "Blender x east, y north, z up; Three.js = [x, z, -y]",
+ "x0": -80.0,
+ "y0": -136.0,
+ "res": 0.25,
+ "nx": 608,
+ "ny": 1072,
+ "layout": "Float32 height[ny][nx], then Uint8 flags[ny][nx]",
+ "flags": {
+  "0": "off the island",
+  "1": "walkable",
+  "2": "water",
+  "4": "blocked",
+  "9": "walkable deck (bridge)"
+ },
+ "grass": "grass.bin: Uint8 RGBA[ny][nx], lawn colour (sRGB) + 255 where grass grows",
+ "water": "water.bin: Uint8 RGBA[ny][nx], depth, shore distance, flow x/z (see export_web.watermap)",
+ "spawn": [
+  -20.12,
+  -108.62
+ ],
+ "body_r": 0.2
+}

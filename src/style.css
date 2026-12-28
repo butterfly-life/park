@@ -1,0 +1,1832 @@
+:root {
+  --paper: #f4ecdc;
+  --ink: #4a3b32;
+  --card: rgba(255, 250, 240, 0.88);
+  font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  user-select: none;
+}
+
+#app,
+#app canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#app canvas {
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* ---------------------------------------------------------------- loading */
+#loading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  transition: opacity 0.6s;
+  z-index: 10;
+}
+#loading.done {
+  opacity: 0;
+  pointer-events: none;
+}
+#loading .box {
+  width: min(320px, 80vw);
+  text-align: center;
+}
+#loading .title {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin-bottom: 18px;
+}
+#loading .bar {
+  height: 8px;
+  border-radius: 4px;
+  background: #e3d6bd;
+  overflow: hidden;
+}
+#loading .fill {
+  height: 100%;
+  width: 0;
+  background: #e17945;
+  transition: width 0.2s;
+}
+#loading .msg {
+  margin-top: 10px;
+  font-size: 14px;
+  opacity: 0.75;
+}
+
+/* ---------------------------------------------------------------- HUD */
+#hud,
+#help {
+  position: fixed;
+  background: var(--card);
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(80, 60, 40, 0.15);
+  pointer-events: none;
+  z-index: 5;
+}
+#hud {
+  top: 14px;
+  left: 14px;
+  padding: 10px 16px;
+}
+#hud .title {
+  font-size: 18px;
+  font-weight: 700;
+}
+#hud .title span {
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.6;
+  margin-left: 6px;
+}
+#hud .where {
+  margin-top: 4px;
+  font-size: 14px;
+}
+#help {
+  left: 14px;
+  bottom: 14px;
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+/* a phone has no keys */
+#help .fingers,
+body.touch #help > div {
+  display: none;
+}
+body.touch #help .fingers {
+  display: block;
+}
+body.touch kbd {
+  display: none;
+}
+body.touch.driving #help,
+#help.hidden {
+  display: none;
+}
+#help .pos {
+  margin-top: 4px;
+  font-size: 11px;
+  opacity: 0.55;
+  font-family: Consolas, monospace;
+}
+
+/* ---------------------------------------------------------------- floating labels */
+.labels-layer {
+  position: fixed !important;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+.lb {
+  padding: 3px 9px 4px;
+  border-radius: 8px;
+  background: rgba(255, 250, 240, 0.92);
+  border: 1px solid #d9c9aa;
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  transform: translateY(-14px);
+  transition: opacity 0.3s;
+}
+.lb small {
+  display: block;
+  font-size: 10px;
+  opacity: 0.6;
+}
+.lb.zone {
+  color: #fff;
+  border: none;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 4px 12px 5px;
+}
+.lb.main {
+  border: 2px solid var(--ink);
+  font-weight: 700;
+}
+.lb.nature,
+.lb.nature_s,
+.lb.trail {
+  background: none;
+  border: none;
+  color: #3d5a35;
+  font-weight: 700;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 6px #fff;
+}
+.lb.gate {
+  font-size: 12px;
+  background: rgba(225, 121, 69, 0.92);
+  color: #fff;
+  border: none;
+}
+
+/* ---------------------------------------------------------------- opening (src/intro.js) */
+:is(#intro, #ending) {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding-left: 4vw;
+  background: linear-gradient(90deg, rgba(246, 240, 225, 0.75) 0%, rgba(246, 240, 225, 0) 55%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s;
+  z-index: 8;
+}
+:is(#intro, #ending).on {
+  opacity: 1;
+  pointer-events: auto;
+}
+:is(#intro, #ending) .card {
+  width: min(400px, 88vw);
+  padding: 26px 28px 22px;
+  background: rgba(255, 251, 242, 0.93);
+  border-radius: 18px;
+  box-shadow: 0 6px 30px rgba(80, 60, 40, 0.2);
+}
+:is(#intro, #ending) .kicker {
+  font-size: 13px;
+  opacity: 0.65;
+  letter-spacing: 0.08em;
+}
+:is(#intro, #ending) h1 {
+  margin: 4px 0 0;
+  font-size: 38px;
+  letter-spacing: 0.08em;
+  color: #6b4a8e;
+}
+:is(#intro, #ending) .en-title {
+  font-size: 15px;
+  opacity: 0.7;
+  margin-bottom: 16px;
+}
+:is(#intro, #ending) .stats {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+:is(#intro, #ending) .stats > div {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f3e9d6;
+  font-size: 14px;
+}
+:is(#intro, #ending) .stats b {
+  display: block;
+  font-size: 30px;
+  line-height: 1.1;
+  color: #e17945;
+}
+:is(#intro, #ending) .stats small {
+  display: block;
+  font-size: 11px;
+  opacity: 0.6;
+}
+:is(#intro, #ending) .story {
+  margin: 0 0 6px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+:is(#intro, #ending) .story.en {
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0.65;
+}
+:is(#intro, #ending) .tagline {
+  margin: 14px 0 16px;
+  padding-left: 10px;
+  border-left: 4px solid #7b5cc9;
+  font-size: 16px;
+  font-weight: 700;
+}
+:is(#intro .go, #ending button) {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 12px;
+  background: #e17945;
+  color: #fff;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+:is(#intro .go, #ending button) small {
+  font-size: 13px;
+  font-weight: 400;
+  opacity: 0.85;
+}
+:is(#intro .go, #ending button):hover {
+  background: #cf6633;
+}
+:is(#intro, #ending) .keys {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 12px;
+  opacity: 0.55;
+}
+
+/* ---------------------------------------------------------------- next stop + toast (src/stories.js) */
+#guide,
+#toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--card);
+  border-radius: 999px;
+  box-shadow: 0 2px 10px rgba(80, 60, 40, 0.15);
+  pointer-events: none;
+  z-index: 5;
+}
+#guide {
+  top: 14px;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 18px 7px 10px;
+  font-size: 14px;
+}
+#guide.on {
+  display: flex;
+}
+#guide .arrow {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #e17945;
+  color: #fff;
+  font-weight: 700;
+  font-size: 18px;
+}
+#guide .hint {
+  font-size: 12px;
+  opacity: 0.65;
+}
+#guide.done {
+  padding-left: 18px;
+}
+#toast {
+  top: 64px;
+  padding: 8px 18px;
+  font-size: 14px;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+#toast.on {
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------------- story card */
+#story {
+  --zone: #e17945;
+  position: fixed;
+  top: 80px;
+  right: 14px;
+  width: min(340px, calc(100vw - 28px));
+  padding: 0 0 12px;
+  background: rgba(255, 251, 242, 0.95);
+  border-radius: 16px;
+  box-shadow: 0 4px 22px rgba(80, 60, 40, 0.22);
+  overflow: hidden;
+  transform: translateX(380px);
+  opacity: 0;
+  transition: transform 0.5s, opacity 0.5s;
+  z-index: 6;
+}
+#story.on {
+  transform: none;
+  opacity: 1;
+}
+#story .close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+#story .head {
+  padding: 12px 44px 10px 16px;
+  background: var(--zone);
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+#story .name {
+  font-size: 19px;
+  font-weight: 700;
+}
+#story .theme {
+  font-size: 13px;
+  opacity: 0.95;
+}
+#story .who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px 4px;
+}
+#story .pic {
+  flex: none;
+  width: 76px;
+  height: 61px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #f3e9d6;
+}
+#story .pic svg {
+  width: 100%;
+  height: 100%;
+}
+#story .bf {
+  font-size: 17px;
+  font-weight: 700;
+}
+#story .bf small {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.6;
+}
+#story .home {
+  margin-top: 4px;
+  font-size: 13px;
+}
+#story .home b {
+  margin-right: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #e6efd9;
+  color: #3d5a35;
+  font-size: 12px;
+}
+#story p {
+  margin: 8px 16px 0;
+  font-size: 14px;
+  line-height: 1.7;
+}
+#story p.en {
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0.65;
+}
+#story .foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 12px 16px 0;
+  padding-top: 8px;
+  border-top: 1px dashed #d9c9aa;
+  font-size: 12px;
+}
+#story .take {
+  font-weight: 700;
+  color: #3d5a35;
+}
+#story .count {
+  opacity: 0.6;
+}
+
+@media (max-width: 700px) {
+  :is(#intro, #ending) {
+    align-items: flex-end;
+    padding: 0 0 4vh;
+    justify-content: center;
+    background: linear-gradient(0deg, rgba(246, 240, 225, 0.8) 0%, rgba(246, 240, 225, 0) 60%);
+  }
+  :is(#intro, #ending) h1 {
+    font-size: 30px;
+  }
+  :is(#intro, #ending) .card {
+    padding: 18px 20px 16px;
+  }
+  :is(#intro, #ending) .en-title {
+    margin-bottom: 10px;
+  }
+  :is(#intro, #ending) .stats {
+    margin-bottom: 10px;
+  }
+  :is(#intro, #ending) .stats b {
+    font-size: 24px;
+  }
+  :is(#intro, #ending) .story.en,
+  :is(#intro, #ending) .keys {
+    display: none;
+  }
+  :is(#intro, #ending) .tagline {
+    margin: 10px 0 12px;
+    font-size: 15px;
+  }
+  #story {
+    top: auto;
+    bottom: 14px;
+  }
+}
+
+body.intro #hud,
+body.intro #help {
+  visibility: hidden;
+}
+
+/* ---------------------------------------------------------------- ending (src/ending.js), on top of the opening's look */
+#ending .card {
+  width: min(430px, 90vw);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+#ending h1 {
+  color: #3f7d4e;
+}
+#ending .collection {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+  margin: 10px 0 12px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  background: #f3e9d6;
+}
+#ending .collection > div {
+  text-align: center;
+  font-size: 10px;
+  line-height: 1.2;
+}
+#ending .collection svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#ending .collection span {
+  display: block;
+  margin-top: 2px;
+  opacity: 0.75;
+}
+#ending .acts {
+  margin: 12px 0 4px;
+  padding: 0;
+  list-style: none;
+  counter-reset: act;
+}
+#ending .acts li {
+  position: relative;
+  margin-bottom: 9px;
+  padding-left: 34px;
+  font-size: 13px;
+  line-height: 1.6;
+  counter-increment: act;
+}
+#ending .acts li::before {
+  content: counter(act);
+  position: absolute;
+  left: 0;
+  top: 1px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #3f7d4e;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+}
+#ending .acts b {
+  display: block;
+  font-size: 15px;
+}
+#ending .acts small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.4;
+  opacity: 0.6;
+}
+#ending .tagline {
+  border-left-color: #3f7d4e;
+}
+#ending .tagline small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.65;
+}
+#ending button.restart {
+  margin-top: 8px;
+  padding: 8px;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  box-shadow: inset 0 0 0 1px rgba(80, 60, 40, 0.25);
+}
+#ending button.restart:hover {
+  background: rgba(80, 60, 40, 0.06);
+}
+#guide.done {
+  pointer-events: auto;
+  cursor: pointer;
+}
+#guide .again {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #3f7d4e;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+body.intro #guide,
+body.intro #toast,
+body.intro #story {
+  visibility: hidden;
+}
+@media (max-width: 700px) {
+  #ending .card {
+    max-height: 72vh;
+  }
+  #ending .collection span,
+  #ending .acts small,
+  #ending .story,
+  #ending .en-title,
+  #ending .tagline small,
+  #ending .kicker .en {
+    display: none;
+  }
+  #ending .card {
+    padding: 14px 18px 12px;
+  }
+  #ending .kicker {
+    font-size: 12px;
+  }
+  #ending .collection {
+    margin: 6px 0 8px;
+    padding: 5px;
+  }
+  #ending h1 {
+    font-size: 26px;
+  }
+  #ending .acts {
+    margin-top: 6px;
+  }
+  #ending .acts li {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  #ending .acts b {
+    font-size: 14px;
+  }
+  #ending .tagline {
+    margin: 8px 0 10px;
+  }
+  #ending button.go {
+    padding: 10px;
+    font-size: 16px;
+  }
+  #ending button.restart {
+    margin-top: 6px;
+    padding: 6px;
+  }
+  #ending .acts li {
+    margin-bottom: 6px;
+  }
+}
+
+/* ---------------------------------------------------------------- minimap (src/minimap.js) */
+#minimap {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  width: 124px;
+  padding: 5px;
+  background: var(--card);
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(80, 60, 40, 0.18);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+  z-index: 5;
+}
+#minimap.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+#minimap canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 608 / 1072;
+  border-radius: 10px;
+}
+#minimap .legend {
+  display: none;
+}
+#minimap.big {
+  right: 50%;
+  bottom: 50%;
+  transform: translate(50%, 50%);
+  border-radius: 18px;
+  box-shadow: 0 8px 40px rgba(80, 60, 40, 0.35);
+  z-index: 9;
+}
+body.intro #minimap {
+  visibility: hidden;
+}
+/* a short window: the story card would cover the minimap, so it steps aside while a card is open */
+@media (max-height: 760px) {
+  #story.on ~ #minimap:not(.big) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+@media (max-width: 700px) {
+  #minimap {
+    top: 112px;
+    bottom: auto;
+    right: 10px;
+    width: 72px;
+    padding: 3px;
+    border-radius: 10px;
+  }
+  #minimap canvas {
+    border-radius: 7px;
+  }
+  #minimap.big {
+    top: auto;
+  }
+}
+
+/* ---------------------------------------------------------------- hands-on scenes (src/play.js) */
+.lb.theme {
+  background: rgba(238, 246, 224, 0.94);
+  border-color: #a9c08a;
+  color: #35502e;
+  font-size: 12px;
+}
+#story .try {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% - 32px);
+  margin: 12px 16px 0;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 12px;
+  background: #e17945;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+#story .try b {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff;
+  color: #b9551f;
+  font-size: 12px;
+}
+#story .try small {
+  margin-left: auto;
+  opacity: 0.8;
+}
+#story .try:hover,
+#play .row button:hover,
+#play-marks .chip:hover {
+  filter: brightness(1.06);
+}
+#play-marks {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 5;
+}
+#play-marks > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+}
+#play-marks .chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px 7px 8px;
+  border-radius: 999px;
+  background: rgba(255, 251, 242, 0.95);
+  box-shadow: 0 0 0 2px #e17945, 0 3px 12px rgba(80, 60, 40, 0.25);
+  color: var(--ink);
+  font-size: 14px;
+  white-space: nowrap;
+}
+#play-marks .chip b {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e17945;
+  color: #fff;
+  font-size: 12px;
+}
+#play-marks .chip kbd {
+  padding: 0 6px;
+  border-radius: 5px;
+  background: #f3e9d6;
+  font: inherit;
+  font-size: 11px;
+}
+#play-marks .pin {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+#play-marks .pin i {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin: auto;
+  border-radius: 50%;
+  background: #e17945;
+  color: #fff;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 18px;
+  animation: pin 1.6s ease-in-out infinite;
+}
+@keyframes pin {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px rgba(255, 251, 242, 0.95);
+  }
+  50% {
+    box-shadow: 0 0 0 9px rgba(255, 251, 242, 0.55);
+  }
+}
+#play {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  width: min(560px, calc(100vw - 28px));
+  padding: 0 0 14px;
+  background: rgba(255, 251, 242, 0.96);
+  border-radius: 16px;
+  box-shadow: 0 4px 22px rgba(80, 60, 40, 0.25);
+  overflow: hidden;
+  transform: translate(-50%, 130%);
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 0.5s, opacity 0.4s, visibility 0s 0.5s;
+  z-index: 7;
+}
+#play.on {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  visibility: visible;
+  transition: transform 0.5s, opacity 0.4s;
+}
+#play .head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 10px 9px 18px;
+  background: #e17945;
+  color: #fff;
+}
+#play .name {
+  font-size: 17px;
+  font-weight: 700;
+}
+#play .leave {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+#play p {
+  margin: 12px 18px 0;
+  font-size: 16px;
+  line-height: 1.65;
+}
+#play p.en {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.45;
+  opacity: 0.65;
+}
+#play .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 18px 0;
+}
+#play .row button {
+  flex: 1 1 auto;
+  min-height: 42px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 12px;
+  background: #3f7d4e;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#play .row button.plain {
+  background: #e6efd9;
+  color: #3d5a35;
+}
+#play .range {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 12px 18px 0;
+}
+#play .range input {
+  flex: 1;
+  height: 30px;
+  accent-color: #3f7d4e;
+  cursor: pointer;
+}
+#play .range output {
+  min-width: 74px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #3f7d4e;
+  text-align: right;
+}
+body.playing :is(#hud, #help, #guide, #toast, #story, #minimap) {
+  visibility: hidden;
+}
+body.intro #play-marks {
+  display: none;
+}
+@media (max-width: 700px) {
+  #play {
+    bottom: 10px;
+  }
+  #play p {
+    margin: 9px 14px 0;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  #play p.en {
+    display: none;
+  }
+  #play .row,
+  #play .range {
+    margin: 10px 14px 0;
+  }
+  #play-marks .chip kbd {
+    display: none;
+  }
+  /* the open card has the same button, and covers the scene */
+  #story.on ~ #play-marks .chip {
+    visibility: hidden;
+  }
+  /* the next stop goes under the title card, beside the small map */
+  #guide {
+    top: 118px;
+    left: 14px;
+    transform: none;
+    max-width: calc(100vw - 110px);
+    white-space: nowrap;
+  }
+  #guide .hint {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #play-marks .pin i {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- HUD buttons */
+#hud .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+#hud .buttons button {
+  margin: 0;
+  padding: 4px 11px;
+  border: none;
+  border-radius: 999px;
+  background: #3f7d4e;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+#hud .buttons button.off {
+  background: rgba(80, 60, 40, 0.18);
+  color: inherit;
+}
+#hud .buttons #book-button {
+  background: #e17945;
+  font-weight: 700;
+}
+#hud .buttons button:hover {
+  filter: brightness(1.07);
+}
+
+/* ---------------------------------------------------------------- labels of what one can use */
+.lb.service {
+  background: rgba(226, 243, 238, 0.94);
+  border-color: #8fc0b4;
+  color: #24564c;
+  font-size: 12px;
+}
+.lb.social {
+  background: #7d68c8;
+  border: none;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.lb.guide {
+  background: #fff8e8;
+  border: 2px solid #e17945;
+  font-weight: 700;
+}
+.lb.guide small {
+  font-weight: 400;
+}
+.lb.guide i {
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #e17945;
+  color: #fff;
+  font-style: normal;
+  font-size: 12px;
+}
+.lb.guide.done {
+  border-color: #a9c08a;
+}
+
+/* ---------------------------------------------------------------- what a strolling person says (src/walkers.js) */
+#play-marks .bubble {
+  max-width: 240px;
+  margin-top: -14px;
+  padding: 7px 13px;
+  border-radius: 14px 14px 14px 4px;
+  background: rgba(255, 251, 242, 0.96);
+  box-shadow: 0 3px 12px rgba(80, 60, 40, 0.22);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- a talk with a guide (src/guides.js) */
+#talk {
+  --who: #e17945;
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  width: min(620px, calc(100vw - 28px));
+  padding: 0 0 14px;
+  background: rgba(255, 251, 242, 0.97);
+  border-radius: 16px;
+  box-shadow: 0 4px 22px rgba(80, 60, 40, 0.25);
+  transform: translate(-50%, 130%);
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 0.45s, opacity 0.35s, visibility 0s 0.45s;
+  z-index: 7;
+}
+#talk.on {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  visibility: visible;
+  transition: transform 0.45s, opacity 0.35s;
+}
+#talk .head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 14px;
+  border-radius: 16px 16px 0 0;
+  background: var(--who);
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+#talk .pic {
+  width: 40px;
+  height: 32px;
+  padding: 2px;
+  border-radius: 9px;
+  background: #fff6e4;
+}
+#talk .pic svg {
+  width: 100%;
+  height: 100%;
+}
+#talk .name {
+  font-size: 18px;
+  font-weight: 700;
+}
+#talk .who {
+  font-size: 13px;
+}
+#talk .leave {
+  margin-left: auto;
+  padding: 5px 12px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+#talk p {
+  margin: 12px 18px 0;
+  font-size: 16px;
+  line-height: 1.65;
+}
+#talk p.zh {
+  min-height: 3.3em; /* two lines: the panel does not jump while the words appear */
+}
+#talk p.en {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.45;
+  opacity: 0.68;
+}
+:is(#talk, #link) .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 18px 0;
+}
+#talk .row.tall {
+  flex-direction: column;
+  gap: 7px;
+}
+:is(#talk, #link) .row button {
+  flex: 1 1 auto;
+  min-height: 42px;
+  padding: 6px 18px;
+  border: none;
+  border-radius: 12px;
+  background: #3f7d4e;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#talk .row.tall button {
+  min-height: 38px;
+  background: #e6efd9;
+  color: #2f4a2a;
+  text-align: left;
+  font-size: 15px;
+}
+:is(#talk, #link) .row button.plain {
+  background: #e6efd9;
+  color: #3d5a35;
+}
+:is(#talk, #link) .row button:hover {
+  filter: brightness(1.06);
+}
+#talk .row kbd {
+  display: inline-block;
+  min-width: 18px;
+  margin-right: 8px;
+  padding: 0 3px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.35);
+  font: inherit;
+  font-size: 12px;
+  text-align: center;
+}
+body.talking :is(#guide, #story, #help, #minimap, #hud) {
+  visibility: hidden;
+}
+
+/* ---------------------------------------------------------------- 護蝶手冊 */
+#book {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: min(660px, calc(100vw - 28px));
+  max-height: calc(100vh - 40px);
+  box-sizing: border-box;
+  padding: 18px 20px 20px;
+  overflow-y: auto;
+  background: #fffaf0;
+  border-radius: 18px;
+  box-shadow: 0 8px 40px rgba(80, 60, 40, 0.35), inset 0 0 0 6px #f3e9d6;
+  transform: translate(-50%, -46%) scale(0.96);
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 0.3s, opacity 0.3s, visibility 0s 0.3s;
+  z-index: 9;
+}
+#book.on {
+  transform: translate(-50%, -50%);
+  opacity: 1;
+  visibility: visible;
+  transition: transform 0.3s, opacity 0.3s;
+}
+#book h2 {
+  margin: 0;
+  font-size: 22px;
+}
+#book h2 small {
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.6;
+}
+#book .count {
+  margin: 4px 0 14px;
+  font-size: 14px;
+}
+#book .grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+#book .page {
+  --who: #e17945;
+  position: relative;
+  padding: 10px 8px 9px;
+  border: 2px dashed #d9c9aa;
+  border-radius: 14px;
+  background: #fbf3e2;
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+#book .page:hover {
+  border-color: var(--who);
+}
+#book .page .pic {
+  display: block;
+  width: 72px;
+  height: 58px;
+  margin: 0 auto 4px;
+  filter: grayscale(1);
+  opacity: 0.28;
+}
+#book .page .pic svg {
+  width: 100%;
+  height: 100%;
+}
+#book .page b {
+  display: block;
+  font-size: 14px;
+  line-height: 1.35;
+}
+#book .page small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  opacity: 0.7;
+}
+#book .page i {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #efe3cb;
+  font-size: 12px;
+  font-style: normal;
+}
+#book .page.done {
+  border-style: solid;
+  border-color: var(--who);
+  background: #fff;
+}
+#book .page.done .pic {
+  filter: none;
+  opacity: 1;
+}
+#book .page.done i {
+  background: var(--who);
+  color: #fff;
+}
+#book .page.fresh .pic {
+  animation: stamp 0.6s 0.2s backwards;
+}
+@keyframes stamp {
+  0% {
+    transform: scale(2.4) rotate(-14deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(0.92) rotate(3deg);
+    opacity: 1;
+  }
+}
+:is(#book, #minimap) .close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(80, 60, 40, 0.12);
+  color: inherit;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* ---------------------------------------------------------------- riding a bicycle (src/bike.js) */
+#drive {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  display: none;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 10px 8px 20px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 0 2px 10px rgba(80, 60, 40, 0.18);
+  font-size: 13px;
+  z-index: 5;
+}
+#drive > * {
+  white-space: nowrap;
+}
+#drive.on {
+  display: flex;
+}
+#drive output {
+  display: inline-block;
+  min-width: 34px;
+  font-size: 24px;
+  font-weight: 700;
+  text-align: right;
+}
+#drive .bell {
+  background: #dda63c;
+}
+#drive button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 999px;
+  background: #3f7d4e;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#drive kbd {
+  padding: 0 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.3);
+  font: inherit;
+  font-size: 11px;
+}
+body:is(.intro, .playing, .travelling) #drive {
+  visibility: hidden;
+}
+
+/* ---------------------------------------------------------------- the big map (src/minimap.js) */
+#minimap .side,
+#minimap .zoom,
+#minimap .close {
+  display: none;
+}
+#minimap .map {
+  position: relative;
+}
+#minimap.big {
+  display: flex;
+  gap: 14px;
+  width: auto;
+  max-width: calc(100vw - 16px);
+  padding: 12px;
+  cursor: default;
+}
+#minimap.big .map {
+  width: min(calc((100vh - 60px) * 608 / 1072), calc(100vw - 250px));
+}
+#minimap.big canvas {
+  touch-action: none;
+  cursor: grab;
+}
+#minimap.big .close {
+  display: block;
+  background: #f1e6d2;
+  z-index: 1;
+}
+#minimap.big .zoom {
+  position: absolute;
+  left: 10px;
+  top: 10px; /* open sea: no place is under it */
+  display: flex;
+  gap: 6px;
+}
+#minimap .zoom button {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(255, 251, 242, 0.94);
+  box-shadow: 0 1px 5px rgba(80, 60, 40, 0.3);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#minimap.big .side {
+  display: flex;
+  flex-direction: column;
+  width: 196px;
+  max-height: calc(100vh - 60px);
+  overflow-y: auto;
+}
+#minimap.big .legend {
+  display: block;
+  padding: 4px 40px 8px 2px;
+  font-size: 12px;
+}
+#minimap.big .legend b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 16px;
+}
+#minimap .places {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#minimap .places button {
+  --zone: #e17945;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 10px 4px 6px;
+  border: none;
+  border-radius: 10px;
+  background: #f7eeda;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+#minimap .places button.stop {
+  font-weight: 700;
+}
+#minimap .places button:hover {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--zone);
+}
+#minimap .places i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--zone);
+  color: #fff;
+  font-style: normal;
+  font-size: 11px;
+}
+#minimap .side > small {
+  margin-top: 8px;
+  font-size: 11px;
+  opacity: 0.6;
+}
+body.travelling :is(#guide, #toast, #story, #minimap, #play-marks, #cast) {
+  visibility: hidden;
+}
+
+/* ---------------------------------------------------------------- 團隊小山丘 (src/social.js) */
+#link {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(74, 59, 50, 0.18);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s, visibility 0s 0.25s;
+  z-index: 9;
+}
+#link.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.25s;
+}
+#link .card {
+  width: min(420px, calc(100vw - 28px));
+  padding-bottom: 16px;
+  overflow: hidden;
+  background: #fffaf0;
+  border-radius: 16px;
+  box-shadow: 0 8px 40px rgba(80, 60, 40, 0.35);
+}
+#link .head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 10px 18px;
+  background: #7d68c8;
+  color: #fff;
+}
+#link .name {
+  font-size: 18px;
+  font-weight: 700;
+}
+#link .leave {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+#link p {
+  margin: 14px 18px 0;
+  font-size: 15px;
+  line-height: 1.65;
+}
+#link .addr {
+  margin-top: 4px;
+  font-size: 12px;
+  opacity: 0.65;
+  overflow-wrap: anywhere;
+}
+#link .addr:empty {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- which animal the visitor is (src/cast.js) */
+.cast .faces {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.cast .faces button {
+  display: block;
+  min-width: 0;
+  padding: 0 0 5px;
+  overflow: hidden;
+  border: 3px solid transparent;
+  border-radius: 14px;
+  background: #f3ead6;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
+}
+.cast .faces img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.cast .faces button:hover {
+  transform: translateY(-2px);
+}
+.cast .faces button.on {
+  border-color: #e17945;
+  background: #fff3dc;
+}
+.cast .fact {
+  min-height: 74px;
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.cast .fact b {
+  margin-right: 8px;
+  color: #b4532a;
+  font-size: 14px;
+}
+.cast .fact small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.45;
+  opacity: 0.62;
+}
+#intro .cast {
+  margin-bottom: 12px;
+}
+#intro .cast .faces {
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+}
+#intro .cast .faces button {
+  padding: 0;
+  border-radius: 12px;
+}
+#intro .cast .faces b {
+  display: none;
+}
+#cast {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(74, 59, 50, 0.18);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s, visibility 0s 0.25s;
+  z-index: 9;
+}
+#cast.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.25s;
+}
+#cast .card {
+  width: min(400px, calc(100vw - 28px));
+  max-height: calc(100vh - 28px);
+  overflow: auto;
+  background: #fffaf0;
+  border-radius: 16px;
+  box-shadow: 0 8px 40px rgba(80, 60, 40, 0.35);
+}
+#cast .cast {
+  padding: 14px 16px 10px;
+}
+#cast .head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 10px 18px;
+  background: #e17945;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+}
+#cast .leave {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+#hud .buttons #cast-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 11px 0 3px;
+  background: #7d68c8;
+}
+#hud .buttons #cast-button img {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+
+/* ---------------------------------------------------------------- a jump on the map (src/travel.js) */
+#travel {
+  position: fixed;
+  inset: 0;
+  visibility: hidden;
+  z-index: 9;
+}
+#travel.on {
+  visibility: visible;
+}
+#travel canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#travel .card {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -40%);
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.35s, transform 0.5s;
+}
+#travel .card.on {
+  transform: translate(-50%, -50%);
+  opacity: 1;
+}
+#travel .pic {
+  width: 110px;
+  height: 88px;
+  margin: 0 auto;
+  animation: hover 1.4s ease-in-out infinite;
+}
+#travel .pic svg {
+  width: 100%;
+  height: 100%;
+}
+@keyframes hover {
+  50% {
+    transform: translateY(-8px) scaleX(0.82);
+  }
+}
+#travel .to {
+  margin-top: 10px;
+  font-size: 14px;
+  letter-spacing: 0.3em;
+  opacity: 0.65;
+}
+#travel h2 {
+  margin: 2px 0 4px;
+  font-size: clamp(28px, 6vw, 44px);
+  letter-spacing: 0.08em;
+  color: var(--zone, #e17945);
+}
+#travel p {
+  margin: 0;
+  font-size: 15px;
+}
+
+@media (max-width: 700px) {
+  #minimap.big {
+    flex-direction: column;
+    gap: 8px;
+    top: 50%;
+    right: 50%;
+    bottom: auto;
+    transform: translate(50%, -50%);
+    padding: 8px;
+  }
+  #minimap.big .map {
+    width: min(calc((100vh - 230px) * 608 / 1072), calc(100vw - 32px));
+    margin: 0 auto;
+  }
+  #minimap.big .side {
+    width: calc(100vw - 32px);
+    max-height: 170px;
+  }
+  #minimap .places {
+    flex-flow: row wrap;
+  }
+  #minimap .places button {
+    font-size: 13px;
+  }
+  #talk {
+    bottom: 10px;
+  }
+  #talk p {
+    margin: 9px 14px 0;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  #talk p.en,
+  #talk .who {
+    display: none;
+  }
+  #talk .row {
+    margin: 10px 14px 0;
+  }
+  #book {
+    padding: 14px;
+  }
+  #book .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #hud {
+    left: 10px;
+    right: 10px;
+    top: 10px;
+    padding: 8px 12px;
+  }
+  #hud .title span {
+    display: none;
+  }
+  #hud .buttons {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  #hud .buttons button {
+    padding: 4px 9px;
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+  #hud .buttons #cast-button {
+    padding: 0 9px 0 3px;
+  }
+  #guide {
+    top: 112px;
+    left: 10px;
+    transform: none;
+  }
+  #toast {
+    top: 164px;
+    width: max-content;
+    max-width: calc(100vw - 146px);
+    left: 10px;
+    transform: none;
+    border-radius: 16px;
+  }
+  #drive {
+    gap: 10px;
+  }
+  #intro .story {
+    display: none;
+  }
+  #intro .cast .fact {
+    min-height: 62px;
+    margin-top: 7px;
+    font-size: 12.5px;
+  }
+  #intro .cast .fact small {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #travel .pic,
+  #book .page.fresh .pic {
+    animation: none;
+  }
+}

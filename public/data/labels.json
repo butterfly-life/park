@@ -1,0 +1,2658 @@
+{
+ "version": "layout v6, 2026-12-27",
+ "units": "1 unit = 2 m",
+ "axes": {
+  "blender": "x east, y north, z up",
+  "three": "[x, z, -y]: glTF export with +Y up"
+ },
+ "show": "label visible while camera-to-label distance is between show[0] and show[1] (units)",
+ "kinds": {
+  "sea": {
+   "show": [
+    150,
+    9999
+   ],
+   "priority": 7,
+   "note": "海名，只在全島地圖出現"
+  },
+  "zone": {
+   "show": [
+    50,
+    9999
+   ],
+   "priority": 1,
+   "note": "區名，全島和中距離；靠近後換成主館與地標"
+  },
+  "main": {
+   "show": [
+    0,
+    70
+   ],
+   "priority": 2,
+   "note": "每區主館"
+  },
+  "landmark": {
+   "show": [
+    0,
+    60
+   ],
+   "priority": 3,
+   "note": "每區地標"
+  },
+  "theme": {
+   "show": [
+    0,
+    34
+   ],
+   "priority": 4,
+   "note": "主題場景：食草、讓蝶道、標本箱……走近才出現"
+  },
+  "nature": {
+   "show": [
+    35,
+    9999
+   ],
+   "priority": 4,
+   "note": "大地名：山、湖、峽谷"
+  },
+  "nature_s": {
+   "show": [
+    0,
+    90
+   ],
+   "priority": 5,
+   "note": "小地名：溪、林、濕地、奇岩"
+  },
+  "road": {
+   "show": [
+    0,
+    9999
+   ],
+   "priority": 6,
+   "note": "環島主路"
+  },
+  "trail": {
+   "show": [
+    0,
+    130
+   ],
+   "priority": 6,
+   "note": "步道和公路名，全島地圖時不出現"
+  },
+  "service": {
+   "show": [
+    0,
+    42
+   ],
+   "priority": 4,
+   "note": "設施：單車站、大喇叭"
+  },
+  "social": {
+   "show": [
+    0,
+    15
+   ],
+   "priority": 5,
+   "note": "團隊小山丘上的社群雕像，走上小山丘才出現"
+  },
+  "gate": {
+   "show": [
+    0,
+    30
+   ],
+   "priority": 8,
+   "note": "區門，取代原本門上的字"
+  }
+ },
+ "labels": [
+  {
+   "id": "sea_strait",
+   "kind": "sea",
+   "zone": null,
+   "zh": "臺灣海峽",
+   "en": "Taiwan Strait",
+   "anchor": null,
+   "blender": [
+    -86.0,
+    0.0,
+    0.0
+   ],
+   "three": [
+    -86.0,
+    0.0,
+    -0.0
+   ],
+   "show": [
+    150,
+    9999
+   ],
+   "priority": 7,
+   "color": null
+  },
+  {
+   "id": "sea_pacific",
+   "kind": "sea",
+   "zone": null,
+   "zh": "太平洋",
+   "en": "Pacific Ocean",
+   "anchor": null,
+   "blender": [
+    74.0,
+    -40.0,
+    0.0
+   ],
+   "three": [
+    74.0,
+    0.0,
+    40.0
+   ],
+   "show": [
+    150,
+    9999
+   ],
+   "priority": 7,
+   "color": null
+  },
+  {
+   "id": "z0",
+   "kind": "zone",
+   "zone": "Z0_Entrance",
+   "zh": "園區總入口",
+   "en": "Park Entrance",
+   "anchor": "Z0_Grand_Gate",
+   "blender": [
+    -21.19,
+    -116.95,
+    12.01
+   ],
+   "three": [
+    -21.19,
+    12.01,
+    116.95
+   ],
+   "show": [
+    50,
+    9999
+   ],
+   "priority": 1,
+   "color": "#E17945"
+  },
+  {
+   "id": "z1",
+   "kind": "zone",
+   "zone": "Z1_Jiannan",
+   "zh": "劍南蝶園",
+   "en": "Jiannan Butterfly Garden",
+   "anchor": "Z1_Lookout_Deck",
+   "blender": [
+    30.05,
+    102.7,
+    6.35
+   ],
+   "three": [
+    30.05,
+    6.35,
+    -102.7
+   ],
+   "show": [
+    50,
+    9999
+   ],
+   "priority": 1,
+   "color": "#4B4B57",
+   "butterfly": "大琉璃紋鳳蝶"
+  },
+  {
+   "id": "z2",
+   "kind": "zone",
+   "zone": "Z2_Lalashan",
+   "zh": "拉拉山蝴蝶館",
+   "en": "Lalashan Butterfly Hall",
+   "anchor": "Z2_Visitor_Centre",
+   "blender": [
+    14.8,
+    74.49,
+    8.87
+   ],
+   "three": [
+    14.8,
+    8.87,
+    -74.49
+   ],
+   "show": [
+    50,
+    9999
+   ],
+   "priority": 1,
+   "color": "#D24A2C",
+   "butterfly": "寬尾鳳蝶"
+  },
+  {
+   "id": "z3",
+   "kind": "zone",
+   "zone": "Z3_Musheng",
+   "zh": "木生昆蟲博物館",
+   "en": "Mu-Sheng Insect Museum",
+   "anchor": "Z3_White_Castle",
+   "blender": [
+    -6.9,
+    31.2,
+    10.03
+   ],
+   "three": [
+    -6.9,
+    10.03,
+    -31.2
+   ],
+   "show": [
+    50,
+    9999
+   ],
+   "priority": 1,
+   "color": "#7CBF3B"
+  },
+  {
+   "id": "z4",
+   "kind": "zone",
+   "zone": "Z4_Chiayi",
+   "zh": "嘉大昆蟲館",
+   "en": "NCYU Insect Museum",
+   "anchor": "Z4_Butterfly_Dome",
+   "blender": [
+    -40.64,
+    -1.1,
+    6.56
+   ],
+   "three": [
+    -40.64,
+    6.56,
+    1.1
+   ],
+   "show": [
+    50,
+    9999
+   ],
+   "priority": 1,
+   "color": "#2FA4B9"
+  },
+  {
+   "id": "z5",
+   "kind": "zone",
+   "zone": "Z5_Meinong",
+   "zh": "黃蝶翠谷",
+   "en": "Yellow Butterfly Valley",
+   "anchor": "Z5_Festival_Stage",
+   "blender": [
+    -43.0,
+    -40.08,
+    6.74
+   ],
+   "three": [
+    -43.0,
+    6.74,
+    40.08
+   ],
+   "show": [
+    50,
+    9999
+   ],
+   "priority": 1,
+   "color": "#F2C230",
+   "butterfly": "淡黃蝶"
+  },
+  {
+   "id": "z6",
+   "kind": "zone",
+   "zone": "Z6_Jinshi",
+   "zh": "金獅湖蝴蝶園",
+   "en": "Jinshi Lake Butterfly Garden",
+   "anchor": "Z6_Butterfly_Garden",
+   "blender": [
+    -45.81,
+    -60.33,
+    4.56
+   ],
+   "three": [
+    -45.81,
+    4.56,
+    60.33
+   ],
+   "show": [
+    50,
+    9999
+   ],
+   "priority": 1,
+   "color": "#E59BC4"
+  },
+  {
+   "id": "z7",
+   "kind": "zone",
+   "zone": "Z7_Maolin",
+   "zh": "紫蝶幽谷",
+   "en": "Purple Butterfly Valley",
+   "anchor": "Z7_Butterfly_Tree",
+   "blender": [
+    -14.95,
+    -62.39,
+    13.79
+   ],
+   "three": [
+    -14.95,
+    13.79,
+    62.39
+   ],
+   "show": [
+    50,
+    9999
+   ],
+   "priority": 1,
+   "color": "#7B5CC9",
+   "butterfly": "紫斑蝶"
+  },
+  {
+   "id": "z8",
+   "kind": "zone",
+   "zone": "Z8_Fuyuan",
+   "zh": "富源森林遊樂區",
+   "en": "Fuyuan Forest Recreation Area",
+   "anchor": "Z8_Longyin_Waterfall",
+   "blender": [
+    7.31,
+    2.74,
+    12.39
+   ],
+   "three": [
+    7.31,
+    12.39,
+    -2.74
+   ],
+   "show": [
+    50,
+    9999
+   ],
+   "priority": 1,
+   "color": "#BBCB25",
+   "butterfly": "青帶鳳蝶"
+  },
+  {
+   "id": "s1",
+   "kind": "zone",
+   "zone": "S1_Yilan",
+   "zh": "宜蘭・龜山島",
+   "en": "Yilan · Guishan Island",
+   "anchor": "S1_Lanyang_Museum",
+   "blender": [
+    43.13,
+    85.85,
+    7.66
+   ],
+   "three": [
+    43.13,
+    7.66,
+    -85.85
+   ],
+   "show": [
+    50,
+    9999
+   ],
+   "priority": 1,
+   "color": "#5BA8A0"
+  },
+  {
+   "id": "s2",
+   "kind": "zone",
+   "zone": "S2_Taroko",
+   "zh": "太魯閣",
+   "en": "Taroko",
+   "anchor": "S2_Changchun_Shrine",
+   "blender": [
+    33.25,
+    46.82,
+    7.66
+   ],
+   "three": [
+    33.25,
+    7.66,
+    -46.82
+   ],
+   "show": [
+    50,
+    9999
+   ],
+   "priority": 1,
+   "color": "#8FA9B8"
+  },
+  {
+   "id": "z0_gate",
+   "kind": "main",
+   "zone": "Z0_Entrance",
+   "zh": "台灣蝴蝶樂園 大門",
+   "en": "Park Gate",
+   "anchor": "Z0_Grand_Gate",
+   "blender": [
+    -21.19,
+    -116.95,
+    10.21
+   ],
+   "three": [
+    -21.19,
+    10.21,
+    116.95
+   ],
+   "show": [
+    0,
+    70
+   ],
+   "priority": 2,
+   "color": null
+  },
+  {
+   "id": "z0_fountain",
+   "kind": "landmark",
+   "zone": "Z0_Entrance",
+   "zh": "蝴蝶噴泉",
+   "en": "Butterfly Fountain",
+   "anchor": "Z0_Butterfly_Fountain",
+   "blender": [
+    -23.28,
+    -124.56,
+    4.34
+   ],
+   "three": [
+    -23.28,
+    4.34,
+    124.56
+   ],
+   "show": [
+    0,
+    60
+   ],
+   "priority": 3,
+   "color": null
+  },
+  {
+   "id": "z0_lighthouse",
+   "kind": "landmark",
+   "zone": "Z0_Entrance",
+   "zh": "鵝鑾鼻燈塔",
+   "en": "Eluanbi Lighthouse",
+   "anchor": "Z0_Eluanbi_Lighthouse",
+   "blender": [
+    -12.33,
+    -130.42,
+    10.11
+   ],
+   "three": [
+    -12.33,
+    10.11,
+    130.42
+   ],
+   "show": [
+    0,
+    60
+   ],
+   "priority": 3,
+   "color": null
+  },
+  {
+   "id": "z1_caterpillar",
+   "kind": "main",
+   "zone": "Z1_Jiannan",
+   "zh": "毛毛蟲矮牆",
+   "en": "Caterpillar Mosaic Wall",
+   "anchor": "Z1_Caterpillar_Wall",
+   "blender": [
+    26.35,
+    109.62,
+    2.72
+   ],
+   "three": [
+    26.35,
+    2.72,
+    -109.62
+   ],
+   "show": [
+    0,
+    70
+   ],
+   "priority": 2,
+   "color": null
+  },
+  {
+   "id": "z1_101",
+   "kind": "landmark",
+   "zone": "Z1_Jiannan",
+   "zh": "台北101",
+   "en": "Taipei 101",
+   "anchor": "Z1_Taipei_101",
+   "blender": [
+    39.19,
+    99.7,
+    20.64
+   ],
+   "three": [
+    39.19,
+    20.64,
+    -99.7
+   ],
+   "show": [
+    0,
+    60
+   ],
+   "priority": 3,
+   "color": null
+  },
+  {
+   "id": "z1_queen",
+   "kind": "landmark",
+   "zone": "Z1_Jiannan",
+   "zh": "野柳女王頭",
+   "en": "Queen's Head",
+   "anchor": "Z1_Queens_Head",
+   "blender": [
+    45.31,
+    121.3,
+    2.31
+   ],
+   "three": [
+    45.31,
+    2.31,
+    -121.3
+   ],
+   "show": [
+    0,
+    60
+   ],
+   "priority": 3,
+   "color": null
+  },
+  {
+   "id": "z1_hotel",
+   "kind": "landmark",
+   "zone": "Z1_Jiannan",
+   "zh": "圓山大飯店",
+   "en": "The Grand Hotel",
+   "anchor": "Z1_Grand_Hotel",
+   "blender": [
+    17.8,
+    103.24,
+    9.53
+   ],
+   "three": [
+    17.8,
+    9.53,
+    -103.24
+   ],
+   "show": [
+    0,
+    60
+   ],
+   "priority": 3,
+   "color": null
+  },
+  {
+   "id": "z1_wheel",
+   "kind": "landmark",
+   "zone": "Z1_Jiannan",
+   "zh": "美麗華摩天輪",
+   "en": "Miramar Ferris Wheel",
+   "anchor": "Z1_Miramar_Ferris_Wheel",
+   "blender": [
+    43.0,
+    110.29,
+    8.06
+   ],
+   "three": [
+    43.0,
+    8.06,
+    -110.29
+   ],
+   "show": [
+    0,
+    60
+   ],
+   "priority": 3,
+   "color": null
+  },
+  {
+   "id": "z2_centre",
+   "kind": "main",
+   "zone": "Z2_Lalashan",
+   "zh": "拉拉山遊客中心",
+   "en": "Lalashan Visitor Centre",
+   "anchor": "Z2_Visitor_Centre",
+   "blender": [
+    14.8,
+    74.49,
+    7.07
+   ],
+   "three": [
+    14.8,
+    7.07,
+    -74.49
+   ],
+   "show": [
+    0,
+    70
+   ],
+   "priority": 2,
+   "color": null
+  },
+  {
+   "id": "z2_hall",
+   "kind": "main",
+   "zone": "Z2_Lalashan",
+   "zh": "蝴蝶館",
+   "en": "Butterfly House",
+   "anchor": "Z2_Butterfly_House",
+   "blender": [
+    5.8,
+    71.31,
+    4.18
+   ],
+   "three": [
+    5.8,
+    4.18,
+    -71.31
+   ],
+   "show": [
+    0,
+    70
+   ],
+   "priority": 2,
+   "color": null
+  },
+  {
+   "id": "z2_giants",
+   "kind": "landmark",
+   "zone": "Z2_Lalashan",
+   "zh": "拉拉山神木",
+   "en": "Giant Cypresses",
+   "anchor": "Z2_Giant_Cypress_No1",
+   "blender": [
+    13.4,
+    79.02,
+    13.22
+   ],
+   "three": [
+    13.4,
+    13.22,
+    -79.02
+   ],
+   "show": [
+    0,
+    60
+   ],
+   "priority": 3,
+   "color": null
+  },
+  {
+   "id": "z2_bridge",
+   "kind": "landmark",
+   "zone": "Z2_Lalashan",
+   "zh": "巴陵大橋",
+   "en": "Baling Bridge",
+   "anchor": "Z2_Baling_Grand_Bridge",
+   "blender": [
+    22.1,
+    84.5,
+    5.37
+   ],
+   "three": [
+    22.1,
+    5.37,
+    -84.5
+   ],
+   "show": [
+    0,
+    60
+   ],
+   "priority": 3,
+   "color": null
+  },
+  {
+   "id": "z3_castle",
+   "kind": "main",
+   "zone": "Z3_Musheng",
+   "zh": "白色城堡館",
+   "en": "White Castle Museum",
+   "anchor": "Z3_White_Castle",
+   "blender": [
+    -6.9,
+    31.2,
+    8.23
+   ],
+   "three": [
+    -6.9,
+    8.23,
+    -31.2
+   ],
+   "show": [
+    0,
+    70
+   ],
+   "priority": 2,
+   "color": null
+  },
+  {
+   "id": "z3_buddha",
+   "kind": "landmark",
+   "zone": "Z3_Musheng",
+   "zh": "八卦山大佛",
+   "en": "Baguashan Great Buddha",
+   "anchor": "Z3_Bagua_Buddha",
+   "blender": [
+    -33.5,
+    45.07,
+    5.76
+   ],
+   "three": [
+    -33.5,
+    5.76,
+    -45.07
+   ],
+   "show": [
+    0,
+    60
+   ],
+   "priority": 3,
+   "color": null
+  },
+  {
+   "id": "z3_wenwu",
+   "kind": "landmark",
+   "zone": "Z3_Musheng",
+   "zh": "日月潭文武廟",
+   "en": "Sun Moon Lake Wenwu Temple",
+   "anchor": "Z3_Wenwu_Temple",
+   "blender": [
+    -25.0,
+    28.59,
+    6.47
+   ],
+   "three": [
+    -25.0,
+    6.47,
+    -28.59
+   ],
+   "show": [
+    0,
+    60
+   ],
+   "priority": 3,
+   "color": null
+  },
+  {
+   "id": "z3_pagoda",
+   "kind": "landmark",
+   "zone": "Z3_Musheng",
+   "zh": "慈恩塔",
+   "en": "Ci'en Pagoda",
+   "anchor": "Z3_Cien_Pagoda",
+   "blender": [
+    -6.6,
+    4.22,
+    16.14
+   ],
+   "three": [
+    -6.6,
+    16.14,
+    -4.22
+   ],
+   "show": [
+    0,
+    60
+   ],
+   "priority": 3,
+   "color": null
+  },
+  {
+   "id": "z3_opera",
+   "kind": "landmark",
+   "zone": "Z3_Musheng",
+   "zh": "臺中國家歌劇院",
+   "en": "National Taichung Theater",
+   "anchor": "Z3_Taichung_Opera",
+   "blender": [
+    -9.0,
+    51.2,
+    7.94
+   ],
+   "three": [
+    -9.0,
+    7.94,
+    -51.2
+   ],
+   "show": [
+    0,
+    60
+   ],
+   "priority": 3,
+   "color": null
+  },
+  {
+   "id": "z3_roundhouse",
+   "kind": "landmark",
+   "zone": "Z3_Musheng",
+   "zh": "苗栗客家圓樓",
+   "en": "Miaoli Hakka Roundhouse",
+   "anchor": "Z3_Hakka_Roundhouse",
+   "blender": [
+    -9.0,
+    64.1,
+    4.89
+   ],
+   "three": [
+    -9.0,
+    4.89,
+    -64.1
+   ],
+   "show": [
+    0,
+    60
+   ],
+   "priority": 3,
+   "color": null
+  },
+  {
+   "id": "z3_longteng",
+   "kind": "landmark",
+   "zone": "Z3_Musheng",
+   "zh": "龍騰斷橋",
+   "en": "Longteng Broken Bridge",
+   "anchor": "Z3_Longteng_Bridge",
+   "blender": [
+    1.44,
+    63.73,
+    4.72
+   ],
+   "three": [
+    1.44,
+    4.72,
+    -63.73
+   ],
+   "show": [
+    0,
+    60
+   ],
+   "priority": 3,
+   "color": null
+  },
+  {
+   "id": "z3_wind",
+   "kind": "landmark",
+   "zone": "Z3_Musheng",
+   "zh": "西海岸風車",
+   "en": "West Coast Wind Turbines",
+   "anchor": "Z3_Turbine_Rotor_3",
+   "blender": [
+    -31.27,
+    66.61,
+    11.75
+   ],
+   "three": [
+    -31.27,
+    11.75,
+    -66.61
+   ],
+   "show": [
+    0,
+    60
+   ],
+   "priority": 3,
+   "color": null
+  },
+  {
+   "id": "z4_dome",
+   "kind": "main",
+   "zone": "Z4_Chiayi",
+   "zh": "蝴蝶溫室",
+   "en": "Butterfly Dome",
+   "anchor": "Z4_Butterfly_Dome",
+   "blender": [
+    -40.64,
+    -1.1,
+    4.76
+   ],
+   "three": [
+    -40.64,
+    4.76,
+    1.1
+   ],
+   "show": [
+    0,
+    70
+   ],
+   "priority": 2,
+   "color": null
+  },
+  {
+   "id": "z4_museum",
+   "kind": "main",
+   "zone": "Z4_Chiayi",
+   "zh": "昆蟲館",
+   "en": "Insect Museum",
+   "anchor": "Z4_Insect_Museum",
+   "blender": [
+    -39.35,
+    -7.98,
+    3.57
+   ],
+   "three": [
+    -39.35,
+    3.57,
+    7.98
+   ],
+   "show": [
+    0,
+    70
+   ],
+   "priority": 2,
+   "color": null
+  },
+  {
+   "id": "z4_railway",
+   "kind": "landmark",
+   "zone": "Z4_Chiayi",
+   "zh": "阿里山小火車",
+   "en": "Alishan Forest Railway",
+   "anchor": "Z4_Railway_Trestle",
+   "blender": [
+    -18.59,
+    -15.83,
+    5.02
+   ],
+   "three": [
+    -18.59,
+    5.02,
+    15.83
+   ],
+   "show": [
+    0,
+    60
+   ],
+   "priority": 3,
+   "color": null
+  },
+  {
+   "id": "z5_barn",
+   "kind": "main",
+   "zone": "Z5_Meinong",
+   "zh": "美濃菸樓",
+   "en": "Meinong Tobacco Barn",
+   "anchor": "Z5_Tobacco_Barn",
+   "blender": [
+    -53.94,
+    -33.84,
+    5.56
+   ],
+   "three": [
+    -53.94,
+    5.56,
+    33.84
+   ],
+   "show": [
+    0,
+    70
+   ],
+   "priority": 2,
+   "color": null
+  },
+  {
+   "id": "z5_stage",
+   "kind": "landmark",
+   "zone": "Z5_Meinong",
+   "zh": "黃蝶祭舞台",
+   "en": "Yellow Butterfly Festival Stage",
+   "anchor": "Z5_Festival_Stage",
+   "blender": [
+    -43.0,
+    -40.08,
+    4.94
+   ],
+   "three": [
+    -43.0,
+    4.94,
+    40.08
+   ],
+   "show": [
+    0,
+    60
+   ],
+   "priority": 3,
+   "color": null
+  },
+  {
+   "id": "z6_garden",
+   "kind": "main",
+   "zone": "Z6_Jinshi",
+   "zh": "網室蝴蝶園",
+   "en": "Butterfly Net Houses",
+   "anchor": "Z6_Butterfly_Garden",
+   "blender": [
+    -45.81,
+    -60.33,
+    2.76
+   ],
+   "three": [
+    -45.81,
+    2.76,
+    60.33
+   ],
+   "show": [
+    0,
+    70
+   ],
+   "priority": 2,
+   "color": null
+  },
+  {
+   "id": "z6_sky85",
+   "kind": "landmark",
+   "zone": "Z6_Jinshi",
+   "zh": "高雄85大樓",
+   "en": "85 Sky Tower",
+   "anchor": "Z6_85_Sky_Tower",
+   "blender": [
+    -32.4,
+    -75.4,
+    16.42
+   ],
+   "three": [
+    -32.4,
+    16.42,
+    75.4
+   ],
+   "show": [
+    0,
+    60
+   ],
+   "priority": 3,
+   "color": null
+  },
+  {
+   "id": "z7_tree",
+   "kind": "main",
+   "zone": "Z7_Maolin",
+   "zh": "紫蝶越冬樹",
+   "en": "Butterfly Tree",
+   "anchor": "Z7_Butterfly_Tree",
+   "blender": [
+    -14.95,
+    -62.39,
+    11.99
+   ],
+   "three": [
+    -14.95,
+    11.99,
+    62.39
+   ],
+   "show": [
+    0,
+    70
+   ],
+   "priority": 2,
+   "color": null
+  },
+  {
+   "id": "z7_bridge",
+   "kind": "landmark",
+   "zone": "Z7_Maolin",
+   "zh": "多納吊橋",
+   "en": "Duona Suspension Bridge",
+   "anchor": "Z7_Duona_Suspension_Bridge",
+   "blender": [
+    -22.15,
+    -67.6,
+    4.83
+   ],
+   "three": [
+    -22.15,
+    4.83,
+    67.6
+   ],
+   "show": [
+    0,
+    60
+   ],
+   "priority": 3,
+   "color": null
+  },
+  {
+   "id": "z8_falls",
+   "kind": "main",
+   "zone": "Z8_Fuyuan",
+   "zh": "龍吟瀑布",
+   "en": "Longyin Waterfall",
+   "anchor": "Z8_Longyin_Waterfall",
+   "blender": [
+    7.31,
+    2.74,
+    10.59
+   ],
+   "three": [
+    7.31,
+    10.59,
+    -2.74
+   ],
+   "show": [
+    0,
+    70
+   ],
+   "priority": 2,
+   "color": null
+  },
+  {
+   "id": "z8_lodge",
+   "kind": "main",
+   "zone": "Z8_Fuyuan",
+   "zh": "蝴蝶谷渡假村",
+   "en": "Butterfly Valley Resort",
+   "anchor": "Z8_Butterfly_Valley_Lodge",
+   "blender": [
+    17.6,
+    -11.94,
+    4.38
+   ],
+   "three": [
+    17.6,
+    4.38,
+    11.94
+   ],
+   "show": [
+    0,
+    70
+   ],
+   "priority": 2,
+   "color": null
+  },
+  {
+   "id": "z8_bridge",
+   "kind": "landmark",
+   "zone": "Z8_Fuyuan",
+   "zh": "龍吟吊橋",
+   "en": "Longyin Suspension Bridge",
+   "anchor": "Z8_Longyin_Suspension_Bridge",
+   "blender": [
+    12.02,
+    0.35,
+    2.31
+   ],
+   "three": [
+    12.02,
+    2.31,
+    -0.35
+   ],
+   "show": [
+    0,
+    60
+   ],
+   "priority": 3,
+   "color": null
+  },
+  {
+   "id": "z8_valley",
+   "kind": "landmark",
+   "zone": "Z8_Fuyuan",
+   "zh": "花東縱谷花田",
+   "en": "Rift Valley Flower Fields",
+   "anchor": "Z8_Rift_Valley_Flower_Fields",
+   "blender": [
+    26.2,
+    19.0,
+    1.73
+   ],
+   "three": [
+    26.2,
+    1.73,
+    -19.0
+   ],
+   "show": [
+    0,
+    60
+   ],
+   "priority": 3,
+   "color": null
+  },
+  {
+   "id": "z8_sanxiantai",
+   "kind": "landmark",
+   "zone": "Z8_Fuyuan",
+   "zh": "三仙台",
+   "en": "Sanxiantai",
+   "anchor": "Z8_Sanxiantai_Bridge",
+   "blender": [
+    28.49,
+    -39.1,
+    2.23
+   ],
+   "three": [
+    28.49,
+    2.23,
+    39.1
+   ],
+   "show": [
+    0,
+    60
+   ],
+   "priority": 3,
+   "color": null
+  },
+  {
+   "id": "s1_museum",
+   "kind": "main",
+   "zone": "S1_Yilan",
+   "zh": "蘭陽博物館",
+   "en": "Lanyang Museum",
+   "anchor": "S1_Lanyang_Museum",
+   "blender": [
+    43.13,
+    85.85,
+    5.86
+   ],
+   "three": [
+    43.13,
+    5.86,
+    -85.85
+   ],
+   "show": [
+    0,
+    70
+   ],
+   "priority": 2,
+   "color": null
+  },
+  {
+   "id": "s1_guishan",
+   "kind": "landmark",
+   "zone": "S1_Yilan",
+   "zh": "龜山島",
+   "en": "Guishan Island",
+   "anchor": "S1_Guishan_Island",
+   "blender": [
+    63.04,
+    89.81,
+    2.74
+   ],
+   "three": [
+    63.04,
+    2.74,
+    -89.81
+   ],
+   "show": [
+    0,
+    60
+   ],
+   "priority": 3,
+   "color": null
+  },
+  {
+   "id": "s2_shrine",
+   "kind": "main",
+   "zone": "S2_Taroko",
+   "zh": "長春祠",
+   "en": "Eternal Spring Shrine",
+   "anchor": "S2_Changchun_Shrine",
+   "blender": [
+    33.25,
+    46.82,
+    5.86
+   ],
+   "three": [
+    33.25,
+    5.86,
+    -46.82
+   ],
+   "show": [
+    0,
+    70
+   ],
+   "priority": 2,
+   "color": null
+  },
+  {
+   "id": "t0_map",
+   "kind": "theme",
+   "zone": "Z0_Entrance",
+   "zh": "蝴蝶王國地圖",
+   "en": "Map of the Butterfly Kingdom",
+   "anchor": "Z0_Play_Butterfly_3",
+   "blender": [
+    -24.5,
+    -100.36,
+    1.54
+   ],
+   "three": [
+    -24.5,
+    1.54,
+    100.36
+   ],
+   "show": [
+    0,
+    34
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "t1_city",
+   "kind": "theme",
+   "zone": "Z1_Jiannan",
+   "zh": "種滿花的台北街道",
+   "en": "A Taipei Street in Bloom",
+   "anchor": "Z1_City_Block_4",
+   "blender": [
+    49.0,
+    95.83,
+    11.15
+   ],
+   "three": [
+    49.0,
+    11.15,
+    -95.83
+   ],
+   "show": [
+    0,
+    34
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "t1_host",
+   "kind": "theme",
+   "zone": "Z1_Jiannan",
+   "zh": "三腳虌・大琉璃紋鳳蝶的食草",
+   "en": "Melicope · food of the Paris peacock",
+   "anchor": "Z1_Host_Melicope",
+   "blender": [
+    34.78,
+    111.89,
+    2.34
+   ],
+   "three": [
+    34.78,
+    2.34,
+    -111.89
+   ],
+   "show": [
+    0,
+    34
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "t2_tree",
+   "kind": "theme",
+   "zone": "Z2_Lalashan",
+   "zh": "台灣檫樹・寬尾鳳蝶唯一的食草",
+   "en": "Taiwan Sassafras · the broad-tailed swallowtail's only food",
+   "anchor": "Z2_Play_Sassafras",
+   "blender": [
+    5.78,
+    79.24,
+    8.75
+   ],
+   "three": [
+    5.78,
+    8.75,
+    -79.24
+   ],
+   "show": [
+    0,
+    34
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "t2_nursery",
+   "kind": "theme",
+   "zone": "Z2_Lalashan",
+   "zh": "檫樹苗圃",
+   "en": "Sassafras Nursery",
+   "anchor": "Z2_Play_Nursery",
+   "blender": [
+    6.9,
+    75.4,
+    3.49
+   ],
+   "three": [
+    6.9,
+    3.49,
+    -75.4
+   ],
+   "show": [
+    0,
+    34
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "t3_workshop",
+   "kind": "theme",
+   "zone": "Z3_Musheng",
+   "zh": "1960 年代的蝴蝶加工棚",
+   "en": "A 1960s Butterfly Workshop",
+   "anchor": "Z3_Specimen_Workshop",
+   "blender": [
+    -17.89,
+    28.91,
+    2.6
+   ],
+   "three": [
+    -17.89,
+    2.6,
+    -28.91
+   ],
+   "show": [
+    0,
+    34
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "t3_case",
+   "kind": "theme",
+   "zone": "Z3_Musheng",
+   "zh": "打開的標本箱",
+   "en": "The Opened Specimen Case",
+   "anchor": "Z3_Play_Case_Lid",
+   "blender": [
+    -7.9,
+    22.8,
+    4.92
+   ],
+   "three": [
+    -7.9,
+    4.92,
+    -22.8
+   ],
+   "show": [
+    0,
+    34
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "t3_class",
+   "kind": "theme",
+   "zone": "Z3_Musheng",
+   "zh": "今天的食草教室",
+   "en": "Today's Outdoor Class",
+   "anchor": "Z3_Host_Plant_Class",
+   "blender": [
+    -3.13,
+    24.6,
+    2.17
+   ],
+   "three": [
+    -3.13,
+    2.17,
+    -24.6
+   ],
+   "show": [
+    0,
+    34
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "t4_egg",
+   "kind": "theme",
+   "zone": "Z4_Chiayi",
+   "zh": "1 卵",
+   "en": "Egg",
+   "anchor": "Z4_Play_Stage_1",
+   "blender": [
+    -45.16,
+    -16.34,
+    2.0
+   ],
+   "three": [
+    -45.16,
+    2.0,
+    16.34
+   ],
+   "show": [
+    0,
+    34
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "t4_caterpillar",
+   "kind": "theme",
+   "zone": "Z4_Chiayi",
+   "zh": "2 毛毛蟲",
+   "en": "Caterpillar",
+   "anchor": "Z4_Play_Stage_2",
+   "blender": [
+    -39.85,
+    -16.3,
+    2.02
+   ],
+   "three": [
+    -39.85,
+    2.02,
+    16.3
+   ],
+   "show": [
+    0,
+    34
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "t4_pupa",
+   "kind": "theme",
+   "zone": "Z4_Chiayi",
+   "zh": "3 蛹",
+   "en": "Pupa",
+   "anchor": "Z4_Play_Stage_3",
+   "blender": [
+    -39.79,
+    -21.61,
+    3.28
+   ],
+   "three": [
+    -39.79,
+    3.28,
+    21.61
+   ],
+   "show": [
+    0,
+    34
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "t4_adult",
+   "kind": "theme",
+   "zone": "Z4_Chiayi",
+   "zh": "4 黃裳鳳蝶",
+   "en": "Golden Birdwing",
+   "anchor": "Z4_Play_Stage_4",
+   "blender": [
+    -45.29,
+    -21.81,
+    2.96
+   ],
+   "three": [
+    -45.29,
+    2.96,
+    21.81
+   ],
+   "show": [
+    0,
+    34
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "t4_host",
+   "kind": "theme",
+   "zone": "Z4_Chiayi",
+   "zh": "馬兜鈴・黃裳鳳蝶的食草",
+   "en": "Pipevine · food of the golden birdwing",
+   "anchor": "Z4_Host_Arbour",
+   "blender": [
+    -42.59,
+    -19.02,
+    2.79
+   ],
+   "three": [
+    -42.59,
+    2.79,
+    19.02
+   ],
+   "show": [
+    0,
+    34
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "t5_dam",
+   "kind": "theme",
+   "zone": "Z5_Meinong",
+   "zh": "沒有蓋成的大壩",
+   "en": "The Dam That Was Never Built",
+   "anchor": "Z5_Play_Dam_Outline",
+   "blender": [
+    -35.75,
+    -40.96,
+    5.07
+   ],
+   "three": [
+    -35.75,
+    5.07,
+    40.96
+   ],
+   "show": [
+    0,
+    34
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "t5_host",
+   "kind": "theme",
+   "zone": "Z5_Meinong",
+   "zh": "新種的鐵刀木・淡黃蝶的食草",
+   "en": "Young Cassia Trees · food of the lemon emigrant",
+   "anchor": "Z5_Senna_Saplings",
+   "blender": [
+    -50.27,
+    -41.87,
+    1.86
+   ],
+   "three": [
+    -50.27,
+    1.86,
+    41.87
+   ],
+   "show": [
+    0,
+    34
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "t6_host",
+   "kind": "theme",
+   "zone": "Z6_Jinshi",
+   "zh": "爬森藤・大白斑蝶的食草",
+   "en": "Parsonsia Vine · food of the paper kite",
+   "anchor": "Z6_Play_Host_Trellis",
+   "blender": [
+    -38.13,
+    -66.3,
+    2.74
+   ],
+   "three": [
+    -38.13,
+    2.74,
+    66.3
+   ],
+   "show": [
+    0,
+    34
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "t6_nectar",
+   "kind": "theme",
+   "zone": "Z6_Jinshi",
+   "zh": "蜜源花圃",
+   "en": "Nectar Beds",
+   "anchor": "Z6_Play_Nectar_Beds",
+   "blender": [
+    -39.23,
+    -70.05,
+    1.53
+   ],
+   "three": [
+    -39.23,
+    1.53,
+    70.05
+   ],
+   "show": [
+    0,
+    34
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "t7_net",
+   "kind": "theme",
+   "zone": "Z7_Maolin",
+   "zh": "國道 3 號・讓蝶道",
+   "en": "Freeway Butterfly Crossing",
+   "anchor": "Z7_Play_Net",
+   "blender": [
+    -4.76,
+    -70.67,
+    3.05
+   ],
+   "three": [
+    -4.76,
+    3.05,
+    70.67
+   ],
+   "show": [
+    0,
+    34
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "t7_host",
+   "kind": "theme",
+   "zone": "Z7_Maolin",
+   "zh": "羊角藤・斯氏紫斑蝶的食草",
+   "en": "Gymnema Vine · food of the purple crow",
+   "anchor": "Z7_Host_Vine",
+   "blender": [
+    -20.02,
+    -76.61,
+    3.18
+   ],
+   "three": [
+    -20.02,
+    3.18,
+    76.61
+   ],
+   "show": [
+    0,
+    34
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "t8_trees",
+   "kind": "theme",
+   "zone": "Z8_Fuyuan",
+   "zh": "樟樹・青帶鳳蝶的食草",
+   "en": "Camphor Trees · food of the common bluebottle",
+   "anchor": "Z8_Play_Camphor_4",
+   "blender": [
+    18.9,
+    9.32,
+    4.14
+   ],
+   "three": [
+    18.9,
+    4.14,
+    -9.32
+   ],
+   "show": [
+    0,
+    34
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "n_range",
+   "kind": "nature",
+   "zone": null,
+   "zh": "中央山脈",
+   "en": "Central Mountain Range",
+   "anchor": null,
+   "blender": [
+    19.8,
+    36.96,
+    4.23
+   ],
+   "three": [
+    19.8,
+    4.23,
+    -36.96
+   ],
+   "show": [
+    35,
+    9999
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "n_yushan",
+   "kind": "nature",
+   "zone": "Z8_Fuyuan",
+   "zh": "玉山主峰",
+   "en": "Yushan Main Peak",
+   "anchor": "Z8_Yushan_Summit",
+   "blender": [
+    -5.3,
+    -8.09,
+    22.51
+   ],
+   "three": [
+    -5.3,
+    22.51,
+    8.09
+   ],
+   "show": [
+    35,
+    9999
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "n_xueshan",
+   "kind": "nature",
+   "zone": null,
+   "zh": "雪山",
+   "en": "Xueshan",
+   "anchor": null,
+   "blender": [
+    21.12,
+    58.08,
+    7.65
+   ],
+   "three": [
+    21.12,
+    7.65,
+    -58.08
+   ],
+   "show": [
+    35,
+    9999
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "n_alishan",
+   "kind": "nature",
+   "zone": null,
+   "zh": "阿里山",
+   "en": "Alishan",
+   "anchor": null,
+   "blender": [
+    -12.54,
+    -9.9,
+    9.39
+   ],
+   "three": [
+    -12.54,
+    9.39,
+    9.9
+   ],
+   "show": [
+    35,
+    9999
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "n_sunmoon",
+   "kind": "nature",
+   "zone": "Z3_Musheng",
+   "zh": "日月潭",
+   "en": "Sun Moon Lake",
+   "anchor": null,
+   "blender": [
+    -21.0,
+    11.6,
+    1.0
+   ],
+   "three": [
+    -21.0,
+    1.0,
+    -11.6
+   ],
+   "show": [
+    35,
+    9999
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "n_lalu",
+   "kind": "nature_s",
+   "zone": "Z3_Musheng",
+   "zh": "拉魯島",
+   "en": "Lalu Island",
+   "anchor": "Z3_Lalu_Island",
+   "blender": [
+    -16.23,
+    11.35,
+    5.68
+   ],
+   "three": [
+    -16.23,
+    5.68,
+    -11.35
+   ],
+   "show": [
+    0,
+    90
+   ],
+   "priority": 5,
+   "color": null
+  },
+  {
+   "id": "n_jinshi",
+   "kind": "nature",
+   "zone": "Z6_Jinshi",
+   "zh": "金獅湖",
+   "en": "Golden Lion Lake",
+   "anchor": null,
+   "blender": [
+    -33.9,
+    -62.3,
+    0.71
+   ],
+   "three": [
+    -33.9,
+    0.71,
+    62.3
+   ],
+   "show": [
+    35,
+    9999
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "n_lanyang",
+   "kind": "nature_s",
+   "zone": "S1_Yilan",
+   "zh": "蘭陽平原",
+   "en": "Lanyang Plain",
+   "anchor": "S1_Rice_Paddies",
+   "blender": [
+    47.61,
+    74.14,
+    2.03
+   ],
+   "three": [
+    47.61,
+    2.03,
+    -74.14
+   ],
+   "show": [
+    0,
+    90
+   ],
+   "priority": 5,
+   "color": null
+  },
+  {
+   "id": "n_sailrock",
+   "kind": "nature_s",
+   "zone": "Z0_Entrance",
+   "zh": "帆船石",
+   "en": "Sail Rock",
+   "anchor": "Z0_Sail_Rock",
+   "blender": [
+    -3.42,
+    -127.6,
+    2.89
+   ],
+   "three": [
+    -3.42,
+    2.89,
+    127.6
+   ],
+   "show": [
+    0,
+    90
+   ],
+   "priority": 5,
+   "color": null
+  },
+  {
+   "id": "n_dahan",
+   "kind": "nature_s",
+   "zone": "Z2_Lalashan",
+   "zh": "大漢溪",
+   "en": "Dahan River",
+   "anchor": null,
+   "blender": [
+    22.51,
+    79.88,
+    1.08
+   ],
+   "three": [
+    22.51,
+    1.08,
+    -79.88
+   ],
+   "show": [
+    0,
+    90
+   ],
+   "priority": 5,
+   "color": null
+  },
+  {
+   "id": "n_shuangxi",
+   "kind": "nature_s",
+   "zone": "Z5_Meinong",
+   "zh": "雙溪",
+   "en": "Shuangxi Creek",
+   "anchor": null,
+   "blender": [
+    -35.96,
+    -43.93,
+    1.84
+   ],
+   "three": [
+    -35.96,
+    1.84,
+    43.93
+   ],
+   "show": [
+    0,
+    90
+   ],
+   "priority": 5,
+   "color": null
+  },
+  {
+   "id": "n_senna",
+   "kind": "nature_s",
+   "zone": "Z5_Meinong",
+   "zh": "鐵刀木林",
+   "en": "Senna Grove",
+   "anchor": "Z5_Senna_Grove",
+   "blender": [
+    -33.64,
+    -39.03,
+    9.15
+   ],
+   "three": [
+    -33.64,
+    9.15,
+    39.03
+   ],
+   "show": [
+    0,
+    90
+   ],
+   "priority": 5,
+   "color": null
+  },
+  {
+   "id": "n_falls",
+   "kind": "nature_s",
+   "zone": "Z7_Maolin",
+   "zh": "情人谷瀑布",
+   "en": "Lovers' Valley Falls",
+   "anchor": "Z7_Lovers_Valley_Falls",
+   "blender": [
+    -24.45,
+    -52.7,
+    8.64
+   ],
+   "three": [
+    -24.45,
+    8.64,
+    52.7
+   ],
+   "show": [
+    0,
+    90
+   ],
+   "priority": 5,
+   "color": null
+  },
+  {
+   "id": "n_camphor",
+   "kind": "nature_s",
+   "zone": "Z8_Fuyuan",
+   "zh": "樟樹林",
+   "en": "Camphor Grove",
+   "anchor": "Z8_Camphor_Grove",
+   "blender": [
+    21.22,
+    16.35,
+    6.05
+   ],
+   "three": [
+    21.22,
+    6.05,
+    -16.35
+   ],
+   "show": [
+    0,
+    90
+   ],
+   "priority": 5,
+   "color": null
+  },
+  {
+   "id": "x_team",
+   "kind": "landmark",
+   "zone": null,
+   "zh": "團隊小山丘",
+   "en": "Our Team's Hill",
+   "anchor": "Team_Monument",
+   "blender": [
+    -26.13,
+    -80.8,
+    5.18
+   ],
+   "three": [
+    -26.13,
+    5.18,
+    80.8
+   ],
+   "show": [
+    0,
+    60
+   ],
+   "priority": 3,
+   "color": null
+  },
+  {
+   "id": "x_speaker",
+   "kind": "service",
+   "zone": null,
+   "zh": "大喇叭",
+   "en": "The Park's Loudspeaker",
+   "anchor": "Park_Speaker_Horn",
+   "blender": [
+    -16.3,
+    -105.4,
+    5.29
+   ],
+   "three": [
+    -16.3,
+    5.29,
+    105.4
+   ],
+   "show": [
+    0,
+    42
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "x_bike_entrance",
+   "kind": "service",
+   "zone": null,
+   "zh": "單車站・入口",
+   "en": "Bike Station · Entrance",
+   "anchor": "Bike_Station_Entrance",
+   "blender": [
+    -24.36,
+    -92.77,
+    2.95
+   ],
+   "three": [
+    -24.36,
+    2.95,
+    92.77
+   ],
+   "show": [
+    0,
+    42
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "x_bike_sunmoon",
+   "kind": "service",
+   "zone": null,
+   "zh": "單車站・日月潭",
+   "en": "Bike Station · Sun Moon Lake",
+   "anchor": "Bike_Station_Sunmoon",
+   "blender": [
+    -31.7,
+    33.2,
+    2.87
+   ],
+   "three": [
+    -31.7,
+    2.87,
+    -33.2
+   ],
+   "show": [
+    0,
+    42
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "x_bike_taipei",
+   "kind": "service",
+   "zone": null,
+   "zh": "單車站・台北",
+   "en": "Bike Station · Taipei",
+   "anchor": "Bike_Station_Taipei",
+   "blender": [
+    51.14,
+    90.53,
+    2.85
+   ],
+   "three": [
+    51.14,
+    2.85,
+    -90.53
+   ],
+   "show": [
+    0,
+    42
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "x_bike_fuyuan",
+   "kind": "service",
+   "zone": null,
+   "zh": "單車站・花東",
+   "en": "Bike Station · East Coast",
+   "anchor": "Bike_Station_Fuyuan",
+   "blender": [
+    26.1,
+    -7.18,
+    2.86
+   ],
+   "three": [
+    26.1,
+    2.86,
+    7.18
+   ],
+   "show": [
+    0,
+    42
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "x_instagram",
+   "kind": "social",
+   "zone": null,
+   "zh": "Instagram",
+   "en": null,
+   "anchor": "Social_Statue_instagram",
+   "blender": [
+    -27.89,
+    -79.83,
+    3.84
+   ],
+   "three": [
+    -27.89,
+    3.84,
+    79.83
+   ],
+   "show": [
+    0,
+    15
+   ],
+   "priority": 5,
+   "color": null
+  },
+  {
+   "id": "x_facebook",
+   "kind": "social",
+   "zone": null,
+   "zh": "Facebook",
+   "en": null,
+   "anchor": "Social_Statue_facebook",
+   "blender": [
+    -27.89,
+    -81.78,
+    3.85
+   ],
+   "three": [
+    -27.89,
+    3.85,
+    81.78
+   ],
+   "show": [
+    0,
+    15
+   ],
+   "priority": 5,
+   "color": null
+  },
+  {
+   "id": "x_youtube",
+   "kind": "social",
+   "zone": null,
+   "zh": "YouTube",
+   "en": null,
+   "anchor": "Social_Statue_youtube",
+   "blender": [
+    -26.2,
+    -82.75,
+    3.76
+   ],
+   "three": [
+    -26.2,
+    3.76,
+    82.75
+   ],
+   "show": [
+    0,
+    15
+   ],
+   "priority": 5,
+   "color": null
+  },
+  {
+   "id": "x_threads",
+   "kind": "social",
+   "zone": null,
+   "zh": "Threads",
+   "en": null,
+   "anchor": "Social_Statue_threads",
+   "blender": [
+    -24.51,
+    -81.78,
+    3.85
+   ],
+   "three": [
+    -24.51,
+    3.85,
+    81.78
+   ],
+   "show": [
+    0,
+    15
+   ],
+   "priority": 5,
+   "color": null
+  },
+  {
+   "id": "x_website",
+   "kind": "social",
+   "zone": null,
+   "zh": "作品網站",
+   "en": "Our website",
+   "anchor": "Social_Statue_website",
+   "blender": [
+    -24.51,
+    -79.82,
+    4.05
+   ],
+   "three": [
+    -24.51,
+    4.05,
+    79.82
+   ],
+   "show": [
+    0,
+    15
+   ],
+   "priority": 5,
+   "color": null
+  },
+  {
+   "id": "r_loop_w",
+   "kind": "road",
+   "zone": null,
+   "zh": "環島主路",
+   "en": "Island Loop Road",
+   "anchor": null,
+   "blender": [
+    -54.6,
+    -3.36,
+    0.72
+   ],
+   "three": [
+    -54.6,
+    0.72,
+    3.36
+   ],
+   "show": [
+    0,
+    9999
+   ],
+   "priority": 6,
+   "color": null
+  },
+  {
+   "id": "r_loop_e",
+   "kind": "road",
+   "zone": null,
+   "zh": "環島主路",
+   "en": "Island Loop Road",
+   "anchor": null,
+   "blender": [
+    20.91,
+    -22.85,
+    0.75
+   ],
+   "three": [
+    20.91,
+    0.75,
+    22.85
+   ],
+   "show": [
+    0,
+    9999
+   ],
+   "priority": 6,
+   "color": null
+  },
+  {
+   "id": "r_north",
+   "kind": "trail",
+   "zone": "Z2_Lalashan",
+   "zh": "北橫公路",
+   "en": "Northern Cross-Island Highway",
+   "anchor": null,
+   "blender": [
+    37.24,
+    80.05,
+    1.05
+   ],
+   "three": [
+    37.24,
+    1.05,
+    -80.05
+   ],
+   "show": [
+    0,
+    130
+   ],
+   "priority": 6,
+   "color": null
+  },
+  {
+   "id": "z1_gate_sign",
+   "kind": "gate",
+   "zone": "Z1_Jiannan",
+   "zh": "劍南蝶園",
+   "en": "Jiannan Butterfly Garden",
+   "anchor": "Z1_Jiannan_Gate",
+   "blender": [
+    29.84,
+    116.74,
+    4.09
+   ],
+   "three": [
+    29.84,
+    4.09,
+    -116.74
+   ],
+   "show": [
+    0,
+    30
+   ],
+   "priority": 8,
+   "color": "#4B4B57"
+  },
+  {
+   "id": "z2_gate_sign",
+   "kind": "gate",
+   "zone": "Z2_Lalashan",
+   "zh": "拉拉山蝴蝶館",
+   "en": "Lalashan Butterfly Hall",
+   "anchor": "Z2_Lalashan_Gate",
+   "blender": [
+    8.37,
+    87.12,
+    3.3
+   ],
+   "three": [
+    8.37,
+    3.3,
+    -87.12
+   ],
+   "show": [
+    0,
+    30
+   ],
+   "priority": 8,
+   "color": "#D24A2C"
+  },
+  {
+   "id": "z3_gate_sign",
+   "kind": "gate",
+   "zone": "Z3_Musheng",
+   "zh": "木生昆蟲博物館",
+   "en": "Mu-Sheng Insect Museum",
+   "anchor": "Z3_Musheng_Gate",
+   "blender": [
+    -19.39,
+    36.44,
+    4.13
+   ],
+   "three": [
+    -19.39,
+    4.13,
+    -36.44
+   ],
+   "show": [
+    0,
+    30
+   ],
+   "priority": 8,
+   "color": "#7CBF3B"
+  },
+  {
+   "id": "z4_gate_sign",
+   "kind": "gate",
+   "zone": "Z4_Chiayi",
+   "zh": "嘉大昆蟲館",
+   "en": "NCYU Insect Museum",
+   "anchor": "Z4_Chiayi_Gate",
+   "blender": [
+    -51.73,
+    -3.73,
+    4.08
+   ],
+   "three": [
+    -51.73,
+    4.08,
+    3.73
+   ],
+   "show": [
+    0,
+    30
+   ],
+   "priority": 8,
+   "color": "#2FA4B9"
+  },
+  {
+   "id": "z5_gate_sign",
+   "kind": "gate",
+   "zone": "Z5_Meinong",
+   "zh": "黃蝶翠谷",
+   "en": "Yellow Butterfly Valley",
+   "anchor": "Z5_Meinong_Gate",
+   "blender": [
+    -60.73,
+    -36.86,
+    4.11
+   ],
+   "three": [
+    -60.73,
+    4.11,
+    36.86
+   ],
+   "show": [
+    0,
+    30
+   ],
+   "priority": 8,
+   "color": "#F2C230"
+  },
+  {
+   "id": "z6_gate_sign",
+   "kind": "gate",
+   "zone": "Z6_Jinshi",
+   "zh": "金獅湖蝴蝶園",
+   "en": "Jinshi Lake Butterfly Garden",
+   "anchor": "Z6_Jinshi_Gate",
+   "blender": [
+    -45.43,
+    -62.92,
+    2.4
+   ],
+   "three": [
+    -45.43,
+    2.4,
+    62.92
+   ],
+   "show": [
+    0,
+    30
+   ],
+   "priority": 8,
+   "color": "#E59BC4"
+  },
+  {
+   "id": "z7_gate_sign",
+   "kind": "gate",
+   "zone": "Z7_Maolin",
+   "zh": "紫蝶幽谷",
+   "en": "Purple Butterfly Valley",
+   "anchor": "Z7_Maolin_Gate",
+   "blender": [
+    -10.07,
+    -61.8,
+    4.35
+   ],
+   "three": [
+    -10.07,
+    4.35,
+    61.8
+   ],
+   "show": [
+    0,
+    30
+   ],
+   "priority": 8,
+   "color": "#7B5CC9"
+  },
+  {
+   "id": "z8_gate_sign",
+   "kind": "gate",
+   "zone": "Z8_Fuyuan",
+   "zh": "富源森林遊樂區",
+   "en": "Fuyuan Forest Recreation Area",
+   "anchor": "Z8_Fuyuan_Gate",
+   "blender": [
+    29.08,
+    -1.34,
+    3.17
+   ],
+   "three": [
+    29.08,
+    3.17,
+    1.34
+   ],
+   "show": [
+    0,
+    30
+   ],
+   "priority": 8,
+   "color": "#BBCB25"
+  }
+ ]
+}

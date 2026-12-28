@@ -1,0 +1,75 @@
+import * as THREE from 'three';
+import { Herd } from './people.js';
+import { SPECIES } from './animals.js';
+
+// The visitor (2026-12-28): one of the six animals of animals.js, chosen on the opening card (cast.js), with an orange
+// scarf and a little backpack that nobody else wears. About 0.8 units tall = 1.6 m (1 unit = 2 m, docs/05). Faces local
+// +z; position = the feet on the floor.
+
+const SCARF = '#f0803c';
+const PACK = '#f6d27a';
+
+/** the outfit that tells the visitor from the others */
+export const heroLook = (kind) => ({ kind, top: PACK, accent: SCARF, wear: ['scarf', 'pack', ...(kind === 'deer' ? ['antlers'] : [])] });
+
+export function createCharacter(kind) {
+  const root = new THREE.Group(); // position = the foot on the floor
+  const one = {}; // a herd of one per kind, made when first chosen
+  let herd = null;
+
+  // soft round shadow so the feet read as standing on the ground even in shade
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(32, 32, 4, 32, 32, 32);
+  grd.addColorStop(0, 'rgba(60,40,30,0.45)');
+  grd.addColorStop(1, 'rgba(60,40,30,0)');
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 64, 64);
+  const blob = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.56), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+  blob.rotation.x = -Math.PI / 2;
+  blob.position.y = 0.02;
+  root.add(blob);
+
+  /** become another animal */
+  root.userData.become = (k) => {
+    if (herd) root.remove(herd.mesh);
+    herd = one[k];
+    if (!herd) {
+      herd = one[k] = new Herd(k, 1);
+      herd.dress(0, heroLook(k), 0.42);
+      herd.mesh.count = 1;
+      herd.mesh.setMatrixAt(0, new THREE.Matrix4().makeScale(SPECIES[k].size, SPECIES[k].size, SPECIES[k].size));
+    }
+    root.add(herd.mesh);
+    root.userData.kind = k;
+    root.userData.size = SPECIES[k].size;
+  };
+  root.userData.become(kind);
+
+  const p = { turn: 0, wave: 0, talk: 0, gait: 0, phase: 0, ride: 0, pedal: 0, steer: 0 };
+  let lookTo = 0;
+  let lookTimer = 2;
+  /** speed: units per second actually moved this frame; ride: null, or the bicycle's { pedal, steer } */
+  root.userData.animate = (dt, speed, ride = null) => {
+    p.phase += dt * (speed > 0.05 ? 5 + speed * 2.6 : 0);
+    p.gait += (Math.min(1, speed / 3.2) * (ride ? 0 : 1) - p.gait) * Math.min(1, dt * 9);
+    p.ride += ((ride ? 1 : 0) - p.ride) * Math.min(1, dt * 9);
+    if (ride) {
+      p.pedal = ride.pedal;
+      p.steer = ride.steer;
+    }
+    // it looks round when it stands still, and into the bend on a bicycle
+    lookTimer -= dt;
+    if (lookTimer < 0) {
+      lookTo = speed > 0.6 ? 0 : (Math.random() - 0.5) * 1.1;
+      lookTimer = 1.5 + Math.random() * 2.5;
+    }
+    const to = ride ? -ride.steer * 0.35 : speed > 0.6 ? 0 : lookTo;
+    p.turn += (to - p.turn) * Math.min(1, dt * 3);
+    blob.visible = !ride;
+    herd.put(0, p);
+    herd.send();
+  };
+  return root;
+}

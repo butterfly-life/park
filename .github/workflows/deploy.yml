@@ -1,0 +1,41 @@
+# 每次推送到 GitHub，就自動打包網站並放到 GitHub Pages。
+# 第一次要先到 GitHub 的 Settings → Pages，把 Source 選成 GitHub Actions。
+name: 上線到 GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # 也可以在 Actions 頁面手動執行
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+      - id: pages
+        uses: actions/configure-pages@v6
+      - run: npm ci
+      - run: npx vite build --outDir dist
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }} # 分享到 LINE、Facebook 的封面圖要用完整網址
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v5

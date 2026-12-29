@@ -155,6 +155,7 @@ export class StoryGuide {
     this.completed = false;
     this.doneWait = 0;
     this.playTitle = () => null; // the zone's hands-on scene (setPlay)
+    this.status = () => null; // how the zone is now: { text, done } (src/world.js)
     this.tryIt = this.card.querySelector('.try');
     this.guide.addEventListener('click', () => {
       if (this.guide.classList.contains('done')) this.onComplete?.();
@@ -183,6 +184,10 @@ export class StoryGuide {
     c.querySelector('.pic').innerHTML = butterflySVG(s.wings);
     c.querySelector('.bf').innerHTML = `${s.butterfly[0]}<small>${s.butterfly[1]}</small>`;
     c.querySelector('.home').innerHTML = `<b>${s.home[0]}</b>${s.home[1]}`;
+    const now = this.status(s.zone);
+    const line = c.querySelector('.now');
+    line.textContent = now?.text ?? '';
+    line.classList.toggle('done', Boolean(now?.done));
     c.querySelector('.zh').textContent = s.zh;
     c.querySelector('.en').textContent = s.en;
     const title = this.playTitle(s.zone);

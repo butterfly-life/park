@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { dryAgain } from './daynight.js';
 import { grade } from './look.js';
 import { WIND_GLSL, windUniforms } from './wind.js';
 import { cloudShade } from './clouds.js';
@@ -185,7 +186,7 @@ export class Grass {
         .replace('#include <begin_vertex>', VERTEX_BODY);
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vGrassColor;')
-        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vGrassColor;')
+        .replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb *= vGrassColor;${dryAgain}`)
         // both sides of a blade face up (three would turn the back side's normal down)
         .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);\nnonPerturbedNormal = normal;');
       cloudShade.apply(shader); // cloud shadows drift over the meadow

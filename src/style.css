@@ -431,6 +431,23 @@ body.touch.driving #help,
   font-size: 14px;
   line-height: 1.7;
 }
+#story p.now {
+  margin: 10px 14px 0;
+  padding: 7px 11px;
+  border-left: 4px solid #b9a88c;
+  border-radius: 6px;
+  background: #ece4d4;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+#story p.now.done {
+  border-color: #4f9a58;
+  background: #e2f0d8;
+}
+#story p.now:empty {
+  display: none;
+}
 #story p.en {
   font-size: 12px;
   line-height: 1.5;
@@ -908,6 +925,49 @@ body.intro #minimap {
   background: #e6efd9;
   color: #3d5a35;
 }
+/* the same place before and after the mission */
+.cmp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 16px 2px;
+}
+.cmp figure {
+  position: relative;
+  flex: 0 1 236px;
+  min-width: 0;
+  margin: 0;
+}
+.cmp img {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  border: 3px solid #cbbfa6;
+  border-radius: 10px;
+}
+.cmp figure.now img {
+  border-color: #4f9a58;
+}
+.cmp figcaption {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(74, 59, 50, 0.78);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.cmp figure.now figcaption {
+  background: #4f9a58;
+}
+.cmp i {
+  font-style: normal;
+  font-size: 20px;
+  color: #4f9a58;
+}
 #play .range {
   display: flex;
   align-items: center;
@@ -1000,6 +1060,16 @@ body.intro #play-marks {
 #hud .buttons #book-button {
   background: #e17945;
   font-weight: 700;
+}
+#hud .buttons #time {
+  background: #e9a93b;
+}
+#hud .buttons #time[data-time='dusk'],
+#hud .buttons #time[data-time='dawn'] {
+  background: #d9745f;
+}
+#hud .buttons #time[data-time='night'] {
+  background: #3d4a86;
 }
 #hud .buttons button:hover {
   filter: brightness(1.07);
@@ -1131,7 +1201,7 @@ body.intro #play-marks {
   line-height: 1.45;
   opacity: 0.68;
 }
-:is(#talk, #link) .row {
+:is(#talk, #link, #wish) .row {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -1141,7 +1211,7 @@ body.intro #play-marks {
   flex-direction: column;
   gap: 7px;
 }
-:is(#talk, #link) .row button {
+:is(#talk, #link, #wish) .row button {
   flex: 1 1 auto;
   min-height: 42px;
   padding: 6px 18px;
@@ -1161,11 +1231,11 @@ body.intro #play-marks {
   text-align: left;
   font-size: 15px;
 }
-:is(#talk, #link) .row button.plain {
+:is(#talk, #link, #wish) .row button.plain {
   background: #e6efd9;
   color: #3d5a35;
 }
-:is(#talk, #link) .row button:hover {
+:is(#talk, #link, #wish) .row button:hover {
   filter: brightness(1.06);
 }
 #talk .row kbd {
@@ -1281,6 +1351,17 @@ body.talking :is(#guide, #story, #help, #minimap, #hud) {
 #book .page.done .pic {
   filter: none;
   opacity: 1;
+}
+#book .shots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  width: 100%;
+  margin-top: 6px;
+}
+#book .shots img {
+  width: 100%;
+  border-radius: 6px;
 }
 #book .page.done i {
   background: var(--who);
@@ -1485,7 +1566,8 @@ body.travelling :is(#guide, #toast, #story, #minimap, #play-marks, #cast) {
 }
 
 /* ---------------------------------------------------------------- 團隊小山丘 (src/social.js) */
-#link {
+#link,
+#wish {
   position: fixed;
   inset: 0;
   display: grid;
@@ -1496,12 +1578,14 @@ body.travelling :is(#guide, #toast, #story, #minimap, #play-marks, #cast) {
   transition: opacity 0.25s, visibility 0s 0.25s;
   z-index: 9;
 }
-#link.on {
+#link.on,
+#wish.on {
   opacity: 1;
   visibility: visible;
   transition: opacity 0.25s;
 }
-#link .card {
+#link .card,
+#wish .card {
   width: min(420px, calc(100vw - 28px));
   padding-bottom: 16px;
   overflow: hidden;
@@ -1509,7 +1593,8 @@ body.travelling :is(#guide, #toast, #story, #minimap, #play-marks, #cast) {
   border-radius: 16px;
   box-shadow: 0 8px 40px rgba(80, 60, 40, 0.35);
 }
-#link .head {
+#link .head,
+#wish .head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1517,11 +1602,13 @@ body.travelling :is(#guide, #toast, #story, #minimap, #play-marks, #cast) {
   background: #7d68c8;
   color: #fff;
 }
-#link .name {
+#link .name,
+#wish .name {
   font-size: 18px;
   font-weight: 700;
 }
-#link .leave {
+#link .leave,
+#wish .leave {
   padding: 5px 12px;
   border: none;
   border-radius: 999px;
@@ -1531,19 +1618,82 @@ body.travelling :is(#guide, #toast, #story, #minimap, #play-marks, #cast) {
   font-size: 13px;
   cursor: pointer;
 }
-#link p {
+#link p,
+#wish p {
   margin: 14px 18px 0;
   font-size: 15px;
   line-height: 1.65;
 }
-#link .addr {
+#link .addr,
+#wish .addr {
   margin-top: 4px;
   font-size: 12px;
   opacity: 0.65;
   overflow-wrap: anywhere;
 }
-#link .addr:empty {
+#link .addr:empty,
+#wish .addr:empty {
   display: none;
+}
+
+#wish .head {
+  background: #e8813a;
+}
+#wish .papers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 18px 0;
+}
+#wish .papers button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: #f4ead6;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+#wish .papers button.on {
+  border-color: #e8813a;
+  background: #fff3dc;
+}
+#wish .papers i {
+  flex: none;
+  width: 18px;
+  height: 22px;
+  border-radius: 7px 7px 5px 5px;
+  background: linear-gradient(var(--paper-color), var(--paper-color) 55%, #fff2c0);
+  box-shadow: 0 0 8px var(--paper-color);
+}
+#wish input {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% - 36px);
+  margin: 12px 18px 0;
+  padding: 10px 14px;
+  border: 2px solid #e6d6b8;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 17px;
+  text-align: center;
+  user-select: text;
+}
+#wish input:focus {
+  outline: none;
+  border-color: #e8813a;
+}
+/* looking up at a lantern or the fireworks: only the picture */
+body.watching :is(#hud, #help, #guide, #story, #minimap, #toast, .chip, .bubble) {
+  opacity: 0 !important;
+  pointer-events: none;
+  transition: opacity 0.6s;
 }
 
 /* ---------------------------------------------------------------- which animal the visitor is (src/cast.js) */

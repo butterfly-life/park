@@ -168,6 +168,7 @@ export class Clouds {
     this.group.name = 'Clouds';
     this.time = 0;
     const material = cloudMaterial(sunDir, horizon);
+    this.uniforms = material.uniforms; // their colours change with the time of day (daynight.js)
     const shapes = [11, 23, 37, 41, 59, 67].map(puff);
     const r = rng(7);
     this.clouds = []; // { mesh, slot, base: Vector3, yaw, scale: Vector3 }

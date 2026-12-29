@@ -1366,13 +1366,13 @@
    "en": "Melicope · food of the Paris peacock",
    "anchor": "Z1_Host_Melicope",
    "blender": [
-    34.78,
+    34.75,
     111.89,
-    2.34
+    2.33
    ],
    "three": [
-    34.78,
-    2.34,
+    34.75,
+    2.33,
     -111.89
    ],
    "show": [
@@ -1486,14 +1486,14 @@
    "en": "Today's Outdoor Class",
    "anchor": "Z3_Host_Plant_Class",
    "blender": [
-    -3.13,
-    24.6,
-    2.17
+    -2.83,
+    24.11,
+    1.68
    ],
    "three": [
-    -3.13,
-    2.17,
-    -24.6
+    -2.83,
+    1.68,
+    -24.11
    ],
    "show": [
     0,
@@ -1606,14 +1606,14 @@
    "en": "Pipevine · food of the golden birdwing",
    "anchor": "Z4_Host_Arbour",
    "blender": [
-    -42.59,
-    -19.02,
-    2.79
+    -42.6,
+    -19.0,
+    2.66
    ],
    "three": [
-    -42.59,
-    2.79,
-    19.02
+    -42.6,
+    2.66,
+    19.0
    ],
    "show": [
     0,
@@ -1704,11 +1704,11 @@
    "blender": [
     -39.23,
     -70.05,
-    1.53
+    1.54
    ],
    "three": [
     -39.23,
-    1.53,
+    1.54,
     70.05
    ],
    "show": [
@@ -2142,6 +2142,30 @@
     -26.13,
     5.18,
     80.8
+   ],
+   "show": [
+    0,
+    60
+   ],
+   "priority": 3,
+   "color": null
+  },
+  {
+   "id": "x_lantern",
+   "kind": "landmark",
+   "zone": null,
+   "zh": "平溪天燈廣場",
+   "en": "Pingxi Sky Lantern Square",
+   "anchor": "Sky_Lantern_Monument",
+   "blender": [
+    58.82,
+    113.78,
+    4.14
+   ],
+   "three": [
+    58.82,
+    4.14,
+    -113.78
    ],
    "show": [
     0,

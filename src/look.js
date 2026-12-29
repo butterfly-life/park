@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { computeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { cloudShade } from './clouds.js';
 import { WATERCOLOR } from './watercolor.js';
+import { isWindow, windowLight } from './daynight.js';
 
 // How the island from Blender is dressed for the web (style: Kode Clubs / Coastal World, see README):
 // colour grading, which meshes cast shadows, which ones the chase camera must not pass through, and small
@@ -13,7 +14,7 @@ THREE.Mesh.prototype.raycast = acceleratedRaycast; // fast ray tests (three-mesh
 // glTF keeps the Blender object names; a mesh with several materials becomes a group of "<name>_1", "_2"...
 const GROUND = /^(Island_Grass_Top|Lake_Water|Island_Soil|Island_Rock)/; // (the roads are painted on Island_Grass_Top)
 const PLANTS = /(Bushes|Garden_Plants|Orchard|Senna_Grove|Mother_Tree|Camphor|Flower_Beds|Bed_Bushes|Giant_Cypress|Pond_Lotus|Dome_Garden|Hall_1_Garden)/;
-const SMALL = /(Butterflies|Mist|Flower_Lamps|Turning_Lamps|Benches|Floating_Rock|Vine_Leaves|Ribbon_Line|Street_Planters|Wheel_Rotor|Turbine_Rotor|Z4_Train_|Lake_Boat|Balloon|^Sea_[FSW]|Public_Bike|Speaker_)/; // (or moving: src/motion.js, ships.js, bike.js, music.js)
+const SMALL = /(Butterflies|Mist|_Lamps$|Before_|Firework_|Sky_Lantern_(Ready|Stand|Bulbs)|Benches|Floating_Rock|Vine_Leaves|Ribbon_Line|Street_Planters|Wheel_Rotor|Turbine_Rotor|Z4_Train_|Lake_Boat|Balloon|^Sea_[FSW]|Public_Bike|Speaker_)/; // (or moving: src/motion.js, ships.js, bike.js, music.js)
 const FLAT = /^Lake_Water/;
 const MOVES = /_Play_|Host_|Eupatorium|Fallen_Leaves/; // the interactive scenes' parts (src/plays.js) and leafy plants
 
@@ -126,7 +127,7 @@ export function dressIsland(island) {
       m.roughness = Math.max(m.roughness, 0.75); // soft, matte toy look
       if (m.isMeshStandardMaterial) {
         if (GROUND.test(name)) patchMaterial(m, cloudShade);
-        else patchMaterial(m, seeThrough, cloudShade);
+        else patchMaterial(m, seeThrough, cloudShade, ...(isWindow(m) ? [windowLight(m)] : []));
       }
     }
     gradeVertexColors(o.geometry);

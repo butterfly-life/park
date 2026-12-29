@@ -98,7 +98,7 @@ export class Minimap {
   list() {
     this.places.forEach((p, i) => {
       const n = this.stories.stops.findIndex((s) => s.zone === p.zone);
-      const mark = p.kind === 'stop' ? (p.done?.() ? '✓' : String(n + 1)) : { zone: '●', team: '★', bike: '車' }[p.kind];
+      const mark = p.kind === 'stop' ? (p.done?.() ? '✓' : String(n + 1)) : { zone: '●', team: '★', bike: '車', night: '燈' }[p.kind];
       this.rows[i].innerHTML = `<i>${mark}</i>${p.name}`;
       this.rows[i].classList.toggle('done', Boolean(p.done?.()));
     });
@@ -311,7 +311,7 @@ export class Minimap {
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       const n = stop ? st.stops.findIndex((s) => s.zone === p.zone) + 1 : 0;
-      g.fillText(stop ? (seen ? '✓' : String(n)) : { zone: '', team: '★', bike: '車' }[p.kind], x, y + 0.5);
+      g.fillText(stop ? (seen ? '✓' : String(n)) : { zone: '', team: '★', bike: '車', night: '燈' }[p.kind], x, y + 0.5);
       // west-coast stops (金獅湖, 黃蝶翠谷, 嘉大) write their names out over the sea, on the left,
       // so 金獅湖's name does not run over 紫蝶幽谷 next door
       g.font = `700 ${(stop || on ? 14 : 12) * (w < 300 ? 0.88 : 1)}px ${FONT}`;

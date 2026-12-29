@@ -32,6 +32,7 @@
         <button type="button" id="book-button" title="護蝶手冊（Q）">護蝶手冊</button>
         <button type="button" id="music" title="大喇叭的音樂（B）">音樂：開</button>
         <button type="button" id="sound" title="聲音開關（N）">聲音：開</button>
+        <button type="button" id="time" title="白天、黃昏、夜晚（T）">白天</button>
         <button type="button" id="cast-button" title="換角色（C）">換角色</button>
       </div>
     </div>
@@ -45,6 +46,7 @@
       <div><b>E</b> 說話、借單車、看雕像（走近時）</div>
       <div><b>M</b> 大地圖，點景點直接過去</div>
       <div><b>Q</b> 護蝶手冊　<b>C</b> 換角色　<b>B</b> 音樂　<b>N</b> 聲音</div>
+      <div><b>T</b> 白天／黃昏／夜晚</div>
       <div><b>L</b> 地名標籤開關　<b>H</b> 隱藏說明</div>
       <div><b>P</b> 切換畫風（水彩／卡通）</div>
       <div class="pos"></div>
@@ -79,6 +81,7 @@
         <div class="pic"></div>
         <div><div class="bf"></div><div class="home"></div></div>
       </div>
+      <p class="now"></p>
       <p class="zh"></p>
       <p class="en"></p>
       <button type="button" class="try"></button>
@@ -92,6 +95,7 @@
       <div class="head"><span class="name"></span><button type="button" class="leave">離開 ×</button></div>
       <p class="zh" aria-live="polite"></p>
       <p class="en"></p>
+      <div class="cmp" style="display: none"></div>
       <div class="range"><input type="range" min="0" step="1" aria-label="時間" /><output></output></div>
       <div class="row"></div>
     </div>
@@ -149,6 +153,18 @@
         <p class="what"></p>
         <p class="addr"></p>
         <div class="row"></div>
+      </div>
+    </div>
+
+    <!-- 平溪天燈廣場: choose a lantern and write a wish (src/lanterns.js) -->
+    <div id="wish" role="dialog" aria-label="放天燈">
+      <div class="card">
+        <div class="head"><span class="name">放一盞天燈</span><button type="button" class="leave">關閉 ×</button></div>
+        <p class="what">從前，平溪山裡的人放天燈，告訴遠方的親人「我平安」。選一個顏色，把願望寫上去。</p>
+        <div class="papers"></div>
+        <input type="text" maxlength="10" autocomplete="off" aria-label="寫下願望，最多 10 個字" />
+        <p class="addr">最多 10 個字，不寫也可以。這盞天燈是光做的，飛完就熄，不會留下垃圾。</p>
+        <div class="row"><button type="button" class="go">放上天空 ▸</button></div>
       </div>
     </div>
 

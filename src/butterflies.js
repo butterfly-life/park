@@ -146,6 +146,7 @@ export class Butterflies {
   constructor(walk, data) {
     this.walk = walk;
     this.time = 0;
+    this.awake = 1; // share of them that is about (main.js: fewer at night)
     const colors = data.colors.map(([e, i]) => [grade(new THREE.Color(e)), grade(new THREE.Color(i))]);
     const N = data.list.length;
 
@@ -206,6 +207,7 @@ export class Butterflies {
         dance: null,
         vis: 1, // size on the way in or out: 0 gone .. 1 there (show())
         want: 1,
+        sleepy: Math.random(),
       };
     });
     for (const g of this.groups) {
@@ -229,6 +231,7 @@ export class Butterflies {
     this.flap.setUsage(THREE.DynamicDrawUsage);
     geo.setAttribute('aFlap', this.flap);
     const mat = patchMaterial(new THREE.MeshStandardMaterial({ roughness: 0.65, side: THREE.DoubleSide }), flapPatch);
+    mat.defines = { ...mat.defines, DN_FRESH: '' }; // never dry and pale (daynight.js)
     this.mesh = new THREE.InstancedMesh(geo, mat, N);
     this.mesh.name = 'Butterflies';
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -264,12 +267,12 @@ export class Butterflies {
 
   /** a swarm that travels: along points (Vector3), over and over. Returns its switch: open = false holds
    * them back, circling, at `hold` (0..1 of the way) */
-  stream(name, points, hold) {
+  stream(name, points, hold, low = null) {
     const g = this.groups.find((q) => q.name === name);
     if (!g) return null;
     const curve = new THREE.CatmullRomCurve3(points);
     const length = curve.getLength();
-    g.stream = { curve, length, hold: hold * length, open: true };
+    g.stream = { curve, length, hold: hold * length, open: true, lowCurve: low && new THREE.CatmullRomCurve3(low), low: 0, lowTo: 0, cars: null, hits: 0 };
     g.members.forEach((i, k) => {
       const b = this.bugs[i];
       this.leaveFlower(b);
@@ -284,6 +287,7 @@ export class Butterflies {
   }
 
   travel(b, st, dt) {
+    if (b.down > 0) return this.lie(b, st, dt);
     const stop = st.hold - b.back;
     const held = !st.open && b.s <= st.hold;
     if (!held) b.s += b.speed * dt;
@@ -292,16 +296,58 @@ export class Butterflies {
     if (b.s >= st.length) (b.s = 0), (b.vis = 0);
     const end = Math.min(b.s, st.length - b.s); // smaller at both ends, so none pops up or vanishes
     st.curve.getPointAt(Math.min(1, b.s / st.length), _p);
+    if (st.low > 0 && st.lowCurve) _p.lerp(st.lowCurve.getPointAt(Math.min(1, b.s / st.length), _to), st.low);
     const w = this.time * 1.3 + b.seed;
     const spread = 0.6 + 0.5 * (b.s / st.length);
     _p.addScaledVector(b.off, spread);
     _p.x += Math.sin(w * 1.7) * 0.22 + Math.cos(w * 0.9) * 1.1 * b.wait;
     _p.y += Math.sin(w * 2.6) * 0.16 + Math.sin(w * 0.8) * 0.4 * b.wait;
     _p.z += Math.cos(w * 1.4) * 0.22 + Math.sin(w * 0.9) * 1.1 * b.wait;
+    // flying low across the freeway: a car knocks it down (never when they fly high)
+    if (st.low > 0.5 && st.cars && b.vis > 0.5) {
+      for (const c of st.cars) {
+        const o = c.o.position;
+        if (!c.dir || !c.o.visible || Math.abs(_p.x - o.x) > 2.6 || Math.abs(_p.z - o.z) > 2.6 || _p.y > o.y + 1.15) continue;
+        const along = (_p.x - o.x) * c.dir.x + (_p.z - o.z) * c.dir.z;
+        if (Math.abs(along) > c.long || Math.abs((_p.x - o.x) * c.dir.z - (_p.z - o.z) * c.dir.x) > 0.55) continue;
+        if (b.lucky ?? (b.lucky = Math.random() < 0.55)) break; // about half of them slip through
+        b.down = 1e-3;
+        b.road = o.y + 0.03;
+        b.v.set(rand(-0.6, 0.6), rand(1, 1.8), rand(-0.6, 0.6)).addScaledVector(c.dir, 2.4);
+        b.spin = rand(7, 12) * (Math.random() < 0.5 ? 1 : -1);
+        st.hits++;
+        return;
+      }
+    }
     b.v.subVectors(_p, b.p).divideScalar(Math.max(dt, 1e-3));
     if (b.v.lengthSq() > 36) b.v.setLength(1); // the jump back to the start
     b.p.copy(_p);
     b.edge = THREE.MathUtils.clamp(end / 2.5, 0, 1);
+  }
+
+  /** hit by a car: it tumbles down, lies still on the road for a while, and fades; another one sets out from the valley */
+  lie(b, st, dt) {
+    b.down += dt;
+    if (b.p.y > b.road || b.v.y > 0) {
+      b.v.y -= 5.5 * dt;
+      b.p.addScaledVector(b.v, dt);
+      b.tumble = (b.tumble ?? 0) + b.spin * dt;
+      if (b.p.y <= b.road) {
+        b.p.y = b.road;
+        b.v.set(0, 0, 0);
+        b.tumble = 0;
+        b.yaw = rand(0, TAU);
+      }
+    }
+    if (st.low < 0.4 && b.down < 6) b.down = 6; // the net is up: they are gone from the road
+    b.edge = THREE.MathUtils.clamp((8 - b.down) / 1.5, 0, 1);
+    if (b.down < 8) return;
+    b.down = 0;
+    b.lucky = undefined;
+    b.tumble = 0;
+    b.s = 0;
+    b.vis = 0;
+    b.wait = 0;
   }
 
   /** ground height under Three.js (x, z); -Infinity off the island */
@@ -404,6 +450,7 @@ export class Butterflies {
       if (!g.active) continue;
       const ms = g.members;
       if (g.stream) {
+        g.stream.low += THREE.MathUtils.clamp(g.stream.lowTo - g.stream.low, -dt * 0.4, dt * 0.4);
         for (const i of ms) {
           this.fade(this.bugs[i], dt);
           this.travel(this.bugs[i], g.stream, dt);
@@ -442,9 +489,10 @@ export class Butterflies {
   }
 
   fade(b, dt) {
-    if (b.vis !== b.want) {
-      b.vis += (b.want - b.vis) * Math.min(1, dt * 2.2);
-      if (Math.abs(b.vis - b.want) < 0.01) b.vis = b.want;
+    const want = b.want && (b.g.indoor || b.sleepy < this.awake) ? 1 : 0; // at night most of them are asleep somewhere in the leaves
+    if (b.vis !== want) {
+      b.vis += (want - b.vis) * Math.min(1, dt * 2.2);
+      if (Math.abs(b.vis - want) < 0.01) b.vis = want;
     }
   }
 
@@ -574,6 +622,7 @@ export class Butterflies {
       const pitch = THREE.MathUtils.clamp(Math.atan2(b.v.y, Math.max(hs, 0.2)) * 0.7, -0.6, 0.6);
       b.pitch += (pitch - b.pitch) * Math.min(1, dt * 5);
     }
+    if (b.down > 0) (flap = b.v.lengthSq() ? 0.9 : 0.04), (bob = 0), (b.pitch = b.v.lengthSq() ? b.tumble : 0), (b.roll = b.v.lengthSq() ? b.tumble * 0.7 : 0.05);
     this.flap.array[b.i] = flap;
     _q.setFromEuler(_e.set(-b.pitch, b.yaw, b.roll, 'YXZ'));
     _m.compose(_s.set(b.p.x, b.p.y + bob, b.p.z), _q, _size.setScalar(b.span * b.vis * (b.edge ?? 1)));
@@ -599,6 +648,7 @@ export class LooseButterflies {
     geo.setAttribute('aFlap', (this.flap = at(1)));
     this.flap.setUsage(THREE.DynamicDrawUsage);
     const mat = patchMaterial(new THREE.MeshStandardMaterial({ roughness: 0.65, side: THREE.DoubleSide }), flapPatch);
+    mat.defines = { ...mat.defines, DN_FRESH: '' }; // never dry and pale (daynight.js)
     this.mesh = new THREE.InstancedMesh(geo, mat, max);
     this.mesh.name = 'LooseButterflies';
     this.mesh.frustumCulled = false;

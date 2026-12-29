@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { pinTo } from './interact.js';
-import { SMALL_TALK, KIND_TALK } from './quests.js';
+import { SMALL_TALK, KIND_TALK, NIGHT_TALK } from './quests.js';
 import { KINDS } from './animals.js';
 import { wrap } from './people.js';
 
@@ -172,7 +172,7 @@ export class Walkers {
       this.quiet = 6;
       g.pause = 3.6;
       g.meet = 3.4;
-      this.bubble.textContent = pick(Math.random() < 0.4 ? KIND_TALK[lead.kind] : SMALL_TALK);
+      this.bubble.textContent = pick(this.dark?.() && Math.random() < 0.6 ? NIGHT_TALK : Math.random() < 0.4 ? KIND_TALK[lead.kind] : SMALL_TALK);
       this.said = { m: g.members[0], t: 3.6, p: new THREE.Vector3() };
     }
     g.meet = Math.max(0, (g.meet ?? 0) - dt);

@@ -8,6 +8,7 @@ import { windGustAt } from './wind.js';
 //            speeds in water.bin, panned toward it
 //   birds    short synthesised chirps now and then, fewer by the sea, none up in the air
 //   steps    a soft swish on the ground, a hollow knock on bridges and boardwalks
+//   night    crickets instead of birds, and frogs near water (this.night, src/daynight.js)
 //   chimes   two bell notes when a story card opens, a rising arpeggio for the ending
 // Browsers only start sound after a click or key press, so it starts on the first one (the opening's
 // button counts). N or the 聲音 button in the corner turns it off and on; the choice is remembered.
@@ -30,6 +31,9 @@ export class Sound {
     this.t = 0;
     this.scanT = 0;
     this.birdT = 2;
+    this.night = 0;
+    this.cricketT = 1;
+    this.frogT = 3;
     this.stride = 0;
     this.mix = { sea: 0, seaPan: 0, stream: 0, streamPan: 0 };
 
@@ -207,7 +211,19 @@ export class Sound {
     if (this.birdT <= 0) {
       const busy = Math.max(m.sea, m.stream * 0.7);
       this.birdT = 1.2 + Math.random() * 4 + busy * 6;
-      if (!air && Math.random() > busy * 0.8) this.bird();
+      if (!air && Math.random() > busy * 0.8 && Math.random() > this.night * 1.4) this.bird();
+    }
+    if (this.night > 0.5 && !air) {
+      this.cricketT -= dt;
+      if (this.cricketT <= 0) {
+        this.cricketT = 0.7 + Math.random() * 1.9 + m.sea * 2.5;
+        this.cricket();
+      }
+      this.frogT -= dt;
+      if (this.frogT <= 0) {
+        this.frogT = 1.6 + Math.random() * 5;
+        if (Math.random() < m.stream * 1.6) this.frog();
+      }
     }
 
     // footsteps
@@ -312,6 +328,81 @@ export class Sound {
       note(t0, 2700 * base, 2800 * base, 0.14);
       note(t0 + 0.2, 2200 * base, 2100 * base, 0.18);
     }
+  }
+
+  /** three or four short buzzes of one cricket in the grass */
+  cricket() {
+    const ctx = this.ctx;
+    const t0 = ctx.currentTime + 0.05;
+    const o = new OscillatorNode(ctx, { frequency: 3900 + Math.random() * 900 });
+    const pulse = new OscillatorNode(ctx, { type: 'square', frequency: 38 + Math.random() * 10 });
+    const am = new GainNode(ctx, { gain: 0.5 });
+    const deep = new GainNode(ctx, { gain: 0.5 });
+    const g = new GainNode(ctx, { gain: 0 });
+    const pan = new StereoPannerNode(ctx, { pan: Math.random() * 1.6 - 0.8 });
+    pulse.connect(deep).connect(am.gain);
+    o.connect(am).connect(g).connect(pan).connect(this.soft);
+    const n = 2 + ((Math.random() * 3) | 0);
+    const peak = 0.013 * (0.4 + Math.random() * 0.6);
+    for (let i = 0; i < n; i++) this.env(g, t0 + i * 0.27, peak, 0.03, 0.15);
+    for (const q of [o, pulse]) q.start(t0), q.stop(t0 + n * 0.27 + 0.1);
+  }
+
+  /** a frog by the water */
+  frog() {
+    const ctx = this.ctx;
+    const t0 = ctx.currentTime + 0.05;
+    const base = 190 + Math.random() * 160;
+    const pan = new StereoPannerNode(ctx, { pan: Math.random() * 1.4 - 0.7 });
+    const f = new BiquadFilterNode(ctx, { type: 'bandpass', frequency: base * 4, Q: 1.2 });
+    f.connect(pan).connect(this.master);
+    const n = 1 + ((Math.random() * 3) | 0);
+    for (let i = 0; i < n; i++) {
+      const o = new OscillatorNode(ctx, { type: 'sawtooth', frequency: base });
+      const g = new GainNode(ctx, { gain: 0 });
+      const t = t0 + i * 0.24;
+      o.frequency.setValueAtTime(base * 0.9, t);
+      o.frequency.linearRampToValueAtTime(base * 1.25, t + 0.12);
+      this.env(g, t, 0.028, 0.02, 0.13);
+      o.connect(g).connect(f);
+      o.start(t);
+      o.stop(t + 0.2);
+    }
+  }
+
+  /** kind: 'up' (a rocket's whistle), 'boom', 'crackle'; far: units away (the sound comes later and softer); big: 0.3..1.5 */
+  firework(kind, far, big = 1) {
+    if (!this.ctx || this.muted || this.ctx.state !== 'running') return;
+    const ctx = this.ctx;
+    const t0 = ctx.currentTime + Math.min(0.5, far / 170);
+    const k = Math.max(0, 1 - far / 130) ** 1.5 * big;
+    if (k < 0.02) return;
+    const noise = (buffer, type, hz, q, peak, attack, len, at = t0) => {
+      const s = new AudioBufferSourceNode(ctx, { buffer });
+      const f = new BiquadFilterNode(ctx, { type, frequency: hz, Q: q });
+      const g = new GainNode(ctx, { gain: 0 });
+      this.env(g, at, Math.max(0.0002, peak), attack, len);
+      s.connect(f).connect(g).connect(this.master);
+      s.start(at, Math.random() * 2);
+      s.stop(at + attack + len + 0.05);
+      return f;
+    };
+    if (kind === 'up') {
+      const f = noise(this.white, 'bandpass', 900, 9, 0.1 * k, 0.15, 1.15);
+      f.frequency.setValueAtTime(800, t0);
+      f.frequency.exponentialRampToValueAtTime(2600, t0 + 1.2);
+      return;
+    }
+    noise(this.brown, 'lowpass', 420, 0.4, 0.75 * k, 0.006, 0.9);
+    const o = new OscillatorNode(ctx, { frequency: 95 });
+    const g = new GainNode(ctx, { gain: 0 });
+    o.frequency.setValueAtTime(95, t0);
+    o.frequency.exponentialRampToValueAtTime(38, t0 + 0.3);
+    this.env(g, t0, Math.max(0.0002, 0.4 * k), 0.004, 0.4);
+    o.connect(g).connect(this.master);
+    o.start(t0);
+    o.stop(t0 + 0.5);
+    if (kind === 'crackle') for (let i = 0; i < 26; i++) noise(this.white, 'highpass', 3200, 0.5, 0.045 * k * (0.4 + Math.random()), 0.002, 0.03, t0 + 0.5 + Math.random() * 1.7);
   }
 
   step(deck, run) {

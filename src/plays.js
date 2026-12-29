@@ -4,7 +4,8 @@ import { V, pop } from './play.js';
 // What happens in each zone's hands-on scene, one script per zone. The meaning each one must get across is in
 // 02_專案資料/docs/08_作品定義與蝴蝶故事.md (section 5.3); facts in the words must stay within what docs/08 marks
 // as checked. A script reads from top to bottom: p.say(words) · await p.ask(button) · await p.tween(seconds, …).
-// before() sets the scene to how things were; when the visitor leaves, play.js puts everything back.
+// Every scene begins with the zone as it was found (world.js, the "before" of its table) and ends with it as it stays;
+// before() only adds what a scene needs beyond that. p.heal() brings the colours back at the right moment.
 
 const TAU = Math.PI * 2;
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -22,7 +23,7 @@ const SWARM = {
   sarpedon: 'Z8_Camphor_Butterflies',
 };
 const COLORS = { lemon: ['#e8b92e', '#f7e07a'], monarch: ['#4a3b32', '#ee8f3c'], paris: ['#3b4a4a', '#35b5b0'], maraho: ['#3a3a3a', '#f4f1e8'], troides: ['#4a4038', '#f2b632'], idea: ['#4a4a4a', '#f4f1e8'], crow: ['#3b2f3c', '#5b3fa8'], sarpedon: ['#3a4448', '#5fc3d6'] };
-const colors = (p, kind) => (SWARM[kind] && p.butterflies?.colorsOf(SWARM[kind])) || COLORS[kind].map((c) => new THREE.Color(c));
+export const colors = (p, kind) => (SWARM[kind] && p.butterflies?.colorsOf(SWARM[kind])) || COLORS[kind].map((c) => new THREE.Color(c));
 
 /** round and round a place: out = centre + a ring, never quite the same */
 function circle(out, c, r, h, a, seed) {
@@ -56,6 +57,8 @@ export const PLAYS = {
         const j = p.loose.add({ colors: colors(p, kind), span: 0.86, path: (t, out) => circle(out, h.p, Math.min(0.8, t * 0.5), Math.min(1.3, t * 0.7), seed + t * 1.6, seed) });
         p.loose.go(j);
       });
+      p.heal();
+      p.butterflies?.show(/^Z0_Butterflies/, 1);
       await p.wait(1.2);
       p.say('不只這 8 種。整座台灣的蝴蝶，都醒過來了！', 'And not only these eight: the whole island is waking up!');
       p.look([d.cam[0][0] + 1.5, d.cam[0][1] - 5, d.cam[0][2] + 1.5], [d.cam[1][0], d.cam[1][1], 2.6], 3);
@@ -87,44 +90,40 @@ export const PLAYS = {
   // ---------------------------------------------------------------- 紫蝶幽谷：遷徙與越冬
   maolin: {
     title: '啟動國道讓蝶道',
-    before(p) {
-      p.rise('Z7_Play_Net', 0, 2.3);
-      p.rise('Z7_Play_Cones', 0, 0.6);
-      p.grow('Z7_Play_Truck', 0);
-      p.traffic?.setClosed(false);
-      if (p.stream) p.stream.open = false;
-    },
     async script(p) {
-      p.say('春天到了，紫斑蝶要往北飛，國道 3 號卻擋在路上。車子又快又大，牠們過不去。', 'Spring: the purple crows are heading north, but National Freeway 3 is in the way. The cars are big and fast.');
+      p.say('春天到了，紫斑蝶要往北飛。這裡還沒有防護網，牠們低低地飛過國道 3 號，被又快又大的車子撞落……', 'Spring: the purple crows are heading north. There is no net yet, so they fly low across National Freeway 3, and the cars knock them down…');
       await p.ask('封閉外側車道');
       p.traffic?.setClosed(true);
       p.say('蝴蝶多的時候，外側車道會封閉，車子只走內側，離蝴蝶遠一點。', 'When many butterflies are passing, the outer lane is closed and the cars keep to the inner lanes.');
       await p.wait(1.6);
-      p.grow('Z7_Play_Truck', 1);
+      p.rise('Z7_Play_Net', 0, 2.3);
+      p.rise('Z7_Play_Cones', 0, 0.6);
       await p.tween(0.7, (k) => p.grow('Z7_Play_Truck', k), pop);
       await p.tween(1.2, (k) => p.rise('Z7_Play_Cones', k, 0.6));
+      p.say('可是牠們還是飛得很低。要怎麼讓牠們飛高呢？', 'But they still fly low. How can we get them to fly higher?');
       await p.ask('架起防護網');
       p.say('路邊架起約 4 公尺高的黑色防護網，蝴蝶碰到網子就往上飛，飛得比大車還高。', 'A black net about 4 metres high goes up beside the road, so the butterflies fly up, higher than the tallest trucks.');
+      if (p.stream) p.stream.lowTo = 0;
+      p.heal();
       await p.tween(2.6, (k) => p.rise('Z7_Play_Net', k, 2.3));
-      if (p.stream) p.stream.open = true;
       await p.wait(7);
-      p.say('人願意停下來，讓蝴蝶先走。從 2007 年起，台灣的國道會為蝴蝶讓路。', 'People stop so that butterflies can go first: since 2007, a freeway in Taiwan has made way for them.');
+      p.say('從 2007 年起，台灣的國道會為蝴蝶讓路。以前每 100 隻大約有 3 隻被車撞死，現在 1,000 隻只剩大約 2 隻。', 'Since 2007, a freeway in Taiwan has made way for butterflies. Cars used to kill about 3 in every 100; now it is about 2 in every 1,000.');
     },
   },
 
   // ---------------------------------------------------------------- 金獅湖：蓋一座蝴蝶花園
   jinshi: {
     title: '種一座蝴蝶花園',
-    before(p) {
-      p.rise('Z6_Play_Host_Trellis', 0, 2.2);
-      p.rise('Z6_Play_Nectar_Beds', 0, 1.3);
-      p.grow('Z6_Drinking_Idea', 0);
-      p.butterflies?.show(/^Z6_Demo/, 0);
-    },
     async script(p) {
-      const host = () => p.tween(2, (k) => p.rise('Z6_Play_Host_Trellis', k, 2.2));
-      const nectar = () => p.tween(2, (k) => p.rise('Z6_Play_Nectar_Beds', k, 1.3));
-      p.say('一塊空空的草地，蝴蝶不會來。你想先種什麼？', 'An empty lawn: no butterflies. What will you plant first?');
+      let first = true;
+      const plant = (name, depth) => {
+        if (first) p.sink('Z6_Before_Dry_Garden', 1.4);
+        first = false;
+        return p.tween(2, (k) => p.rise(name, k, depth));
+      };
+      const host = () => plant('Z6_Play_Host_Trellis', 2.2);
+      const nectar = () => plant('Z6_Play_Nectar_Beds', 1.3);
+      p.say('花圃枯了，棚架也空空的，蝴蝶不會來。你想先種什麼？', 'Withered beds, an empty trellis: no butterflies. What will you plant first?');
       if ((await p.ask('種食草', '種蜜源花')) === 0) {
         await host();
         p.butterflies?.show(/^Z6_Demo/, 0.25);
@@ -142,9 +141,10 @@ export const PLAYS = {
         await p.ask('再種食草');
         await host();
       }
+      p.heal();
       p.grow('Z6_Drinking_Idea', 1);
-      p.butterflies?.show(/^Z6_Demo/, 1);
-      await p.wait(1.5);
+      p.butterflies?.show(/^Z6_(Demo|Butterflies_Outdoor)/, 1);
+      await p.wait(3);
       p.say('毛毛蟲有葉子吃，蝴蝶有花蜜喝。兩種都種，牠們才會住下來，這就是蝴蝶花園的祕密。', 'Leaves for the caterpillars, nectar for the butterflies. Plant both, and they stay: that is the secret of a butterfly garden.');
     },
   },
@@ -157,14 +157,13 @@ export const PLAYS = {
       const WATER = 'Z5_Play_Flood';
       const FOREST = 'Z5_Senna_Grove';
       const ribbons = 'Z5_Ribbon_Line'; // no figures on the island: the villagers' yellow ribbons stand for them
-      p.say('1990 年代，這裡差點蓋起水庫。紅白虛線，就是那座沒有蓋成的大壩。', 'In the 1990s a dam was planned here. The red and white dashes show the dam that was never built.');
+      p.say('1990 年代，有人想在這裡蓋水庫。紅旗和紅白虛線，就是大壩要蓋的地方。', 'In the 1990s a dam was planned here. The red flags and dashes show where it was to stand.');
       await p.ask('如果蓋了…');
       p.say('大壩蓋起來，水慢慢淹上來……', 'The dam goes up, and the water rises…');
-      p.tween(1.2, (k) => p.rise(ribbons, 1 - k, 2));
+      p.sink('Z5_Before_Survey', 1.6);
       p.tween(1, (k) => p.grow('Z5_Play_Dam_Outline', 1 - k));
       await p.tween(3, (k) => p.rise(DAM, k, 7));
       p.butterflies?.show(/^Z5_/, 0);
-      p.grow('Z5_Puddling_Butterflies', 0);
       await p.tween(4.5, (k) => {
         p.rise(WATER, k, 3.4);
         p.rise(FOREST, 1 - k * 0.999, 4.6);
@@ -172,16 +171,17 @@ export const PLAYS = {
       p.say('黃蝶寶寶吃的鐵刀木林，沉到水裡。滿谷的黃蝶，也不見了。', 'The cassia forest that feeds the caterpillars is under water. The butterflies of the valley are gone.');
       await p.ask('一起守住');
       p.say('美濃的居民站出來，把黃絲帶一條一條繫起來，連成一條線……', 'The people of Meinong stood up and tied their yellow ribbons, one by one, into a line…');
-      await p.tween(1.6, (k) => p.rise(ribbons, k, 2));
       p.tween(3.2, (k) => {
         p.rise(WATER, 1 - k, 3.4);
         p.rise(FOREST, Math.max(0.02, k), 4.6);
       });
       await p.tween(3.4, (k) => p.rise(DAM, 1 - k, 7));
-      await p.tween(0.8, (k) => p.grow('Z5_Play_Dam_Outline', k));
+      await p.tween(1.6, (k) => p.rise(ribbons, k, 2));
+      p.heal();
+      p.tween(1.6, (k) => p.rise('Z5_Senna_Saplings', k, 1.4));
       p.grow('Z5_Puddling_Butterflies', 1);
       p.butterflies?.show(/^Z5_/, 1);
-      await p.wait(1.5);
+      await p.wait(3.5);
       p.say('水庫沒有蓋。1995 年起，大家辦黃蝶祭，守住了森林，也守住了黃蝶。', 'The dam was not built. With the Yellow Butterfly Festival, begun in 1995, they kept the forest, and its butterflies.');
     },
   },
@@ -189,10 +189,6 @@ export const PLAYS = {
   // ---------------------------------------------------------------- 嘉大：蝴蝶的一生
   chiayi: {
     title: '陪牠長大',
-    before(p) {
-      for (const n of list('Z4_Play_Stage_', 4)) p.grow(n, 0);
-      p.butterflies?.show(/^Z4_Life/, 0);
-    },
     async script(p, d) {
       const near = (i) => {
         const [x, y, z] = d.stages[i];
@@ -204,7 +200,13 @@ export const PLAYS = {
         ['蛹', '牠吐絲把自己固定在枝條上，在裡面慢慢變身。', 'Pupa: fixed to the stem with its own silk, it changes inside.', '羽化'],
         ['蝴蝶', '翅膀張開了！黃裳鳳蝶是台灣自己的鳥翼蝶親戚，也是受保護的蝴蝶。', 'Butterfly: the wings open! The golden birdwing is Taiwan’s own relative of the birdwings, and it is protected.', '看牠的一生'],
       ];
-      p.say('從一顆小小的卵開始，陪牠長大。', 'It all starts with one tiny egg.');
+      p.say('這裡的馬兜鈴枯了。黃裳鳳蝶媽媽找不到地方產卵，好久沒有來了。', 'The pipevine here has withered. The golden birdwing finds nowhere to lay her eggs, and has not come for a long time.');
+      await p.ask('種回馬兜鈴');
+      p.sink('Z4_Before_Empty', 1.6);
+      p.heal();
+      await p.tween(2.2, (k) => p.grow('Z4_Play_Arbour_Vine', k), pop);
+      p.say('馬兜鈴長回來了！你看，葉子上多了一顆小小的卵……', 'The pipevine is back! And look: one tiny egg on a leaf…');
+      await p.wait(1.6);
       for (let i = 0; i < 4; i++) {
         const [name, zh, en, next] = STEPS[i];
         await p.look(...near(i), i ? 1.8 : 2.2);
@@ -222,9 +224,6 @@ export const PLAYS = {
   musheng: {
     title: '打開標本箱',
     before(p, d) {
-      p.turnX('Z3_Play_Case_Lid', THREE.MathUtils.degToRad(-d.open));
-      p.grow('Z3_Play_Specimens', 0);
-      p.butterflies?.show(/^Z3_Released/, 0);
       const to = V([...d.to, 0]);
       to.y = V(d.hinge).y;
       p.cells = d.cells.map(([x, y, z, kind]) => {
@@ -252,7 +251,12 @@ export const PLAYS = {
       p.cells.forEach((i, n) => p.loose.go(i, 0.15 * n + rand(0, 0.2)));
       await p.wait(3);
       await p.look(...d.cam2, 3.2);
-      await p.wait(1.5);
+      p.say('等著賣到國外的貨箱，也用不到了。這裡改種毛毛蟲的食草，變成大家的教室。', 'The crates for export are no longer needed. Food plants for caterpillars grow here now, and it is a classroom.');
+      p.heal();
+      await p.sink('Z3_Before_Export', 1.8, 1.8);
+      p.butterflies?.show(/^Z3_Class/, 1);
+      await p.tween(2, (k) => p.rise('Z3_Play_Class_Plants', k, 1.4));
+      await p.wait(3.5);
       p.say('木生昆蟲館的一家人從捕蝶起家，後來說：「蝴蝶可以不捕，但小孩的生態教育不可不重視。」', 'The family behind this museum began as butterfly catchers, and came to say: “We can stop catching butterflies, but never stop teaching children about nature.”');
     },
   },
@@ -260,61 +264,58 @@ export const PLAYS = {
   // ---------------------------------------------------------------- 富源：森林與溪谷就是家
   fuyuan: {
     title: '50 年的樟樹林',
-    before(p) {
-      for (const n of list('Z8_Play_Camphor_', 5)) p.grow(n, 0);
-      p.butterflies?.show(/^Z8_/, 0);
-    },
     async script(p) {
       const AGES = [1, 5, 15, 30, 50];
-      p.say('約 50 年前，人們在這裡種下樟樹。拉動時間，看小苗長成森林。', 'About 50 years ago, people planted camphor trees here. Drag the years and watch them grow.');
+      p.say('約 50 年前，這裡還是一片空地。人們種下樟樹苗。拉動時間，看小苗長成森林。', 'About 50 years ago this was bare ground, and people planted camphor seedlings. Drag the years and watch them grow.');
+      let healed = false;
       await p.slide(50, (v) => `第 ${v} 年`, (v) => {
+        p.rise('Z8_Before_Stakes', 1 - clamp01(v / 4), 1.6);
         AGES.forEach((age, i) => p.grow(`Z8_Play_Camphor_${i + 1}`, ease(clamp01(i ? (v - AGES[i - 1]) / (age - AGES[i - 1]) : v))));
+        p.rise('Z8_Camphor_Grove', ease(clamp01((v - 26) / 24)), 5.4); // the big old ones behind
         p.butterflies?.show(/^Z8_/, v < 8 ? 0 : (v / 50) ** 1.5);
+        if (v > 24 && !healed) (healed = true), p.heal();
       });
-      await p.wait(1.2);
+      p.heal();
+      await p.wait(3);
       p.say('台灣最大的樟樹林，養活了吃樟樹葉的青帶鳳蝶。森林和溪谷裡，調查到 148 種蝴蝶。今天種一棵樹，就是 50 年後的蝴蝶。', 'Taiwan’s largest camphor forest feeds the common bluebottle; 148 butterfly species were found here. A tree planted today is butterflies in 50 years.');
     },
   },
 
   // ---------------------------------------------------------------- 拉拉山：只靠一種樹活著
   lalashan: {
-    title: '如果沒有這棵樹',
+    title: '把檫樹種回來',
     async script(p) {
       const TREE = ['Z2_Play_Sassafras', 'Z2_Host_Branch', 'Z2_Fallen_Leaves'];
-      p.say('寬尾鳳蝶只住在台灣。牠的毛毛蟲，只吃「台灣檫樹」這一種樹。', 'The broad-tailed swallowtail lives only in Taiwan. Its caterpillars eat nothing but one tree: the Taiwan sassafras.');
-      await p.ask('如果樹不見了？');
-      p.grow(TREE.slice(1), 0);
-      await p.tween(2.4, (k) => p.grow(TREE[0], 1 - k));
-      p.say('樹不見了，毛毛蟲沒有東西吃……', 'No tree, nothing for the caterpillars to eat…');
-      await p.wait(1.4);
-      p.butterflies?.show(/^Z2_(Sassafras|Butterflies_Maraho)/, 0);
-      await p.wait(2);
-      p.say('寬尾鳳蝶，也跟著不見了。', '…and the broad-tailed swallowtail is gone too.');
+      p.say('這裡本來有一棵大樹，現在只剩一個空空的樹洞。住在這裡的寬尾鳳蝶，也跟著不見了。', 'A tall tree used to stand here. Now there is only a hole in the ground, and the broad-tailed swallowtail is gone too.');
+      await p.ask('為什麼牠也不見了？');
+      p.say('因為寬尾鳳蝶的毛毛蟲，只吃「台灣檫樹」這一種樹。樹不見了，毛毛蟲就沒有東西吃。', 'Because its caterpillars eat nothing but one tree: the Taiwan sassafras. No tree, nothing to eat.');
       await p.ask('種回檫樹');
       p.say('種回一棵小樹，等它慢慢長大。', 'Plant the tree again, and wait for it to grow.');
+      p.sink('Z2_Before_Pit', 1.4);
       await p.tween(4.5, (k) => p.grow(TREE[0], k), pop);
       p.grow(TREE.slice(1), 1);
+      p.heal();
       p.butterflies?.show(/^Z2_(Sassafras|Butterflies_Maraho)/, 1);
-      await p.wait(1.5);
-      p.say('一種樹，養活一種蝴蝶。保護植物，就是保護蝴蝶。', 'One tree keeps one butterfly alive. Protect the plant, protect the butterfly.');
+      await p.wait(3.5);
+      p.say('一種樹，養活一種蝴蝶。寬尾鳳蝶只住在台灣，保護這棵樹，就是保護牠。', 'One tree keeps one butterfly alive. The broad-tailed swallowtail lives only in Taiwan: protect the tree, protect the butterfly.');
     },
   },
 
   // ---------------------------------------------------------------- 劍南：城市也能留住蝴蝶
   jiannan: {
     title: '替城市種花',
-    before(p, d) {
-      for (const n of list('Z1_Play_Green_', d.roofs.length)) p.grow(n, 0);
-      p.butterflies?.show(/^Z1_City/, 0);
-    },
     async script(p, d) {
       const N = d.roofs.length;
       p.say('熱鬧的台北，屋頂和陽台卻空空的，蝴蝶飛過，找不到地方停。點每一棟樓，替它種花。', 'Busy Taipei, but bare roofs and balconies: nowhere for a butterfly to land. Tap each building to plant it.');
       await p.tap(d.roofs.map((r, i) => ({ p: V([r[0], r[1], r[2] + 0.5]), text: `第 ${i + 1} 棟樓` })), (i, n) => {
+        p.tween(0.5, (k) => p.grow(`Z1_Before_Roof_${i + 1}`, 1 - k));
         p.tween(1.4, (k) => p.grow(`Z1_Play_Green_${i + 1}`, k), pop);
         p.butterflies?.show(/^Z1_City/, n / N);
-        p.say(n < N ? `種好 ${n} 棟，還有 ${N - n} 棟。蝴蝶開始飛進來了！` : '整條街都開花了！', n < N ? `${n} planted, ${N - n} to go. The butterflies are coming in!` : 'The whole street is in bloom!');
+        p.say(n < N ? `種好 ${n} 棟，還有 ${N - n} 棟。蝴蝶開始飛進來了！` : '最後，把路邊的樹也種回來。', n < N ? `${n} planted, ${N - n} to go. The butterflies are coming in!` : 'And last, the trees along the street.');
       });
+      p.heal();
+      p.sink('Z1_Before_Street', 1.6);
+      await p.tween(2, (k) => p.rise('Z1_Play_Street_Trees', k, 3));
       await p.wait(3);
       p.say('城市，也可以是蝴蝶的家。旁邊的劍南山，志工從 2002 年起照顧棲地，台北市區就能看到上百種蝴蝶。', 'A city can be a butterfly home too. On Jiannan hill next door, volunteers have cared for the habitat since 2002, and over a hundred species can be seen.');
     },

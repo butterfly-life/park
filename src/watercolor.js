@@ -114,8 +114,11 @@ export function noLines(material) {
   material.needsUpdate = true;
 }
 
-/** no outlines on the meshes under root whose name passes test (their materials are copied, not shared) */
-export function noLinesWhere(root, test) {
+/** no outlines on the meshes under root whose name passes test */
+export const noLinesWhere = (root, test) => ownWhere(root, test, noLines);
+
+/** give the meshes under root whose name passes test copies of their materials, changed by change(material) */
+export function ownWhere(root, test, change) {
   const copies = new Map();
   root.traverse((o) => {
     if (!o.isMesh || !test(o)) return;
@@ -123,7 +126,7 @@ export function noLinesWhere(root, test) {
       const c = o.material.clone();
       c.onBeforeCompile = o.material.onBeforeCompile; // keep its shader patches
       c.customProgramCacheKey = o.material.customProgramCacheKey;
-      noLines(c);
+      change(c);
       copies.set(o.material, c);
     }
     o.material = copies.get(o.material);

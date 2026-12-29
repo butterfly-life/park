@@ -1,5 +1,5 @@
 {
- "version": "2026-12-28 14:19",
+ "version": "2026-12-28 19:16",
  "units": "1 unit = 2 m",
  "axes": "Blender x east, y north, z up; Three.js = [x, z, -y]",
  "x0": -80.0,

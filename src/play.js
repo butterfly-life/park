@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { LooseButterflies } from './butterflies.js';
 import { Traffic } from './traffic.js';
-import { PLAYS } from './plays.js';
+import { PLAYS, colors } from './plays.js';
 import { pinTo } from './interact.js';
 
 // The hands-on scene of each zone: the guide's mission (guides.js starts it). This file is the stage: the camera
@@ -9,8 +9,9 @@ import { pinTo } from './interact.js';
 // happens in each zone is written in plays.js, one short script per zone, in the order it plays.
 //
 // Where the scenes are and what they need (paths, spots, camera) comes from public/data/play.json, written
-// by zone_themes.py in the .blend. The full scene always stands in the park; a play only replays how it came
-// to be, and reset() puts every part back where Blender had it.
+// by zone_themes.py in the .blend. Since 2026-12-28 a scene really changes the park: it begins with the zone as it
+// was found and ends with it as it stays from then on (world.js says what belongs to which state, and reset() goes
+// back to the state the zone is in). A picture is taken at both ends: 任務前 and 任務後.
 
 const FLY = 1.8; // seconds for the camera to fly over
 const smooth = (t) => t * t * (3 - 2 * t);
@@ -18,6 +19,7 @@ export const pop = (t) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2; // grows 
 export const V = ([x, y, z = 0]) => new THREE.Vector3(x, z, -y); // Blender -> three.js
 const UNBUILT = ['Z5_Play_Dam_Built', 'Z5_Play_Flood']; // the dam that was never built: only a play shows it
 const _v = new THREE.Vector3();
+const SHOT = [400, 260]; // the pictures of before and after
 
 export class Play {
   constructor({ scene, island, data, camera, controls, labels, butterflies, walk, sound, fade }) {
@@ -36,7 +38,10 @@ export class Play {
     this.state = 'off'; // off -> in -> on -> out -> off
     this.busy = false;
     this.now = null; // the spot being played
-    this.done = new Set();
+    this.world = null; // world.js: what stands where before and after (main.js sets it)
+    this.kinds = (kind) => colors(this, kind);
+    this.album = {}; // key -> { before, after }: pictures (data URLs)
+    this.photo = null; // (camera, width, height) => data URL (main.js)
     this.tweens = [];
     this.parts = new Map();
     this.shot = { pos: new THREE.Vector3(), look: new THREE.Vector3() };
@@ -58,7 +63,17 @@ export class Play {
     const m = this.data.maolin;
     const cars = (m?.cars ?? []).map((_, i) => island.getObjectByName(`Z7_Play_Car_${i + 1}`));
     this.traffic = cars.length && cars.every(Boolean) ? new Traffic(cars, m) : null;
-    this.stream = m && butterflies ? butterflies.stream('Z7_Stream_Butterflies', m.stream.map(V), 0.2) : null;
+    this.stream = m && butterflies ? butterflies.stream('Z7_Stream_Butterflies', m.stream.map(V), 0.2, this.traffic && this.lowWay(m.stream.map(V))) : null;
+    if (this.stream && this.traffic) {
+      const box = new THREE.Box3();
+      const v = new THREE.Vector3();
+      for (const c of this.traffic.cars) {
+        box.makeEmpty(); // half its length, in its own axes
+        c.o.traverse((m) => m.isMesh && (m.geometry.computeBoundingBox(), box.union(m.geometry.boundingBox)));
+        c.long = box.getSize(v).x / 2 + 0.1;
+      }
+      this.stream.cars = this.traffic.cars;
+    }
 
     // ---- the page's elements
     this.el = document.getElementById('play');
@@ -67,6 +82,7 @@ export class Play {
     this.en = this.el.querySelector('.en');
     this.row = this.el.querySelector('.row');
     this.range = this.el.querySelector('.range');
+    this.cmp = this.el.querySelector('.cmp');
     this.marks = document.getElementById('play-marks');
     this.el.querySelector('.leave').addEventListener('click', () => this.leave());
     this.pins = []; // { el, p } things to tap in the scene
@@ -83,6 +99,25 @@ export class Play {
   keyOf(zone) {
     const key = zone.split('_')[1].toLowerCase();
     return this.spots.some((s) => s.key === key) ? key : null;
+  }
+
+  /** the way of the purple crows without a net: down over the grass and straight across the lanes, no higher than a car */
+  lowWay(points) {
+    const curve = new THREE.CatmullRomCurve3(points);
+    const out = [];
+    const n = 34;
+    for (let i = 0; i <= n; i++) {
+      const p = curve.getPointAt(i / n);
+      let y = this.walk.height(p.x, p.z);
+      let d = Infinity;
+      for (const q of this.traffic.pts) {
+        const e = Math.hypot(q.x - p.x, q.z - p.z);
+        if (e < d) (d = e), e < 4 && (y = Math.max(q.y, y > q.y + 1.5 ? q.y : y));
+      }
+      const up = THREE.MathUtils.smoothstep(d, 2.5, 6); // low over the road, a little higher before and after it
+      out.push(p.clone().setY(Math.min(p.y, y + 0.42 + 0.6 * up)));
+    }
+    return out;
   }
 
   // ---------------------------------------------------------------- start and leave
@@ -110,13 +145,17 @@ export class Play {
   async run() {
     const s = this.now;
     this.reset();
+    this.world?.put(s.key, false); // as it was found, also when it is played again
+    this.world?.crowd(s.key);
     this.shot.pos.copy(V(s.data.cam[0]));
     this.shot.look.copy(V(s.data.cam[1]));
+    this.want = 'before';
     s.play.before?.(this, s.data);
     await s.play.script(this, s.data);
-    this.done.add(s.key);
+    this.world?.finish(s.key);
     this.finished = true;
     this.sound?.chime('ending');
+    this.snap('after');
     if ((await this.ask(this.doneLabel, '再玩一次')) === 1) this.run();
     else this.leave();
   }
@@ -128,18 +167,48 @@ export class Play {
     this.from.pos.copy(this.camera.position);
     this.from.look.copy(this.lookNow);
     this.reset();
+    this.world?.crowd();
     this.el.classList.remove('on');
     document.body.classList.remove('playing');
     this.onLeave?.(this.now, this.finished);
   }
 
-  /** everything back as Blender left it; a script still waiting for a click never goes on */
+  /** a picture of the scene from its first camera: 'before' or 'after'; with the second one both are shown side by side */
+  snap(which) {
+    if (!this.photo) return;
+    const key = this.now.key;
+    const cam = (this.eye ??= new THREE.PerspectiveCamera(50, SHOT[0] / SHOT[1], 0.12, 600));
+    cam.fov = this.fov0;
+    cam.position.copy(V(this.now.data.cam[0]));
+    cam.lookAt(V(this.now.data.cam[1]));
+    cam.updateProjectionMatrix();
+    cam.updateMatrixWorld();
+    const shots = (this.album[key] ??= {});
+    shots[which] = this.photo(cam, ...SHOT);
+    if (which === 'before' || !shots.before) return;
+    this.cmp.innerHTML = `<figure><img src="${shots.before}" alt="" /><figcaption>任務前</figcaption></figure><i>▸</i><figure class="now"><img src="${shots.after}" alt="" /><figcaption>任務後</figcaption></figure>`;
+    this.cmp.style.display = '';
+  }
+
+  /** the colours of the zone come back (at the moment its butterflies get what they need) */
+  heal() {
+    this.world?.heal(this.now.key);
+  }
+
+  /** things of before sink into the ground */
+  sink(names, depth, secs = 1.6) {
+    return this.tween(secs, (k) => this.rise(names, 1 - k, depth));
+  }
+
+  /** everything as the zones are now; a script still waiting for a click never goes on */
   reset() {
     this.tweens = [];
     for (const p of this.pins) p.el.remove();
     this.pins = [];
     this.row.innerHTML = '';
     this.range.style.display = 'none';
+    this.cmp.style.display = 'none';
+    this.want = null;
     this.loose.clear();
     for (const [o, b] of this.parts) {
       o.position.copy(b.position);
@@ -147,9 +216,7 @@ export class Play {
       o.scale.copy(b.scale);
       o.visible = b.visible;
     }
-    this.butterflies?.show(/./, 1);
-    if (this.stream) this.stream.open = true;
-    this.traffic?.setClosed(true);
+    this.world?.putAll();
   }
 
   // ---------------------------------------------------------------- tools for the scripts
@@ -290,6 +357,7 @@ export class Play {
       }
     }
     if (this.busy) this.fly(dt);
+    if (this.want === 'before' && this.state === 'on') (this.want = null), this.snap('before');
     this.camera.updateMatrixWorld(); // the camera's last word this frame: the buttons are placed with it
     for (const p of this.pins) pinTo(p.el, this.state === 'on' ? p.p : null, this.camera);
   }

@@ -44,8 +44,9 @@ export class Traffic {
     return { p: out, h: Math.atan2(dx, dz) };
   }
 
-  setClosed(closed) {
+  setClosed(closed, now = false) {
     this.closed = closed;
+    if (now) for (const c of this.cars) c.lat = closed ? c.closedLat : c.openLat;
   }
 
   update(dt) {
@@ -66,6 +67,8 @@ export class Traffic {
       c.o.position.copy(p);
       // the model's local +x points forward, and forward is against the line (southward)
       c.o.quaternion.copy(this.q.setFromAxisAngle(this.up, h + Math.PI / 2));
+      c.dir ??= new THREE.Vector3();
+      c.dir.set(-Math.sin(h), 0, -Math.cos(h)); // the way it drives
       c.o.visible = c.s > -2.6 && c.s < this.length + 2.6;
     }
   }

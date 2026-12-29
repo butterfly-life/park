@@ -334,7 +334,8 @@ export class Guides {
       b.type = 'button';
       b.className = `page${g.done ? ' done' : ''}${g === fresh ? ' fresh' : ''}`;
       b.style.setProperty('--who', g.q.color);
-      b.innerHTML = `<span class="pic">${butterflySVG(g.q.wings)}</span><b>${g.q.title}</b><small>${g.q.place}・${g.q.name}</small><i>${g.done ? '完成' : '帶我去 ▸'}</i>`;
+      const shots = this.play.album[g.q.key]; // the zone before and after
+      b.innerHTML = `<span class="pic">${butterflySVG(g.q.wings)}</span><b>${g.q.title}</b><small>${g.q.place}・${g.q.name}</small>${g.done && shots?.after ? `<span class="shots"><img src="${shots.before}" alt="任務前" /><img src="${shots.after}" alt="任務後" /></span>` : ''}<i>${g.done ? '完成' : '帶我去 ▸'}</i>`;
       b.addEventListener('click', () => {
         this.openBook(false);
         if (!this.busy) this.goTo(g.q.key);

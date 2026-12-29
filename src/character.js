@@ -52,8 +52,10 @@ export function createCharacter(kind) {
   let lookTimer = 2;
   /** speed: units per second actually moved this frame; ride: null, or the bicycle's { pedal, steer } */
   root.userData.animate = (dt, speed, ride = null) => {
-    p.phase += dt * (speed > 0.05 ? 5 + speed * 2.6 : 0);
-    p.gait += (Math.min(1, speed / 3.2) * (ride ? 0 : 1) - p.gait) * Math.min(1, dt * 9);
+    // a round of the legs in 0.6 s walking, 0.43 s running (people.js, folkPose)
+    p.phase += dt * (speed > 0.05 ? 6.6 + speed * 1.2 : p.gait > 0.05 ? 5 : 0);
+    const run = Math.min(1, Math.max(0, (speed - 3.8) / 2.2));
+    p.gait += ((Math.min(1, speed / 2.2) + run * 0.6) * (ride ? 0 : 1) - p.gait) * Math.min(1, dt * 9);
     p.ride += ((ride ? 1 : 0) - p.ride) * Math.min(1, dt * 9);
     if (ride) {
       p.pedal = ride.pedal;
@@ -68,6 +70,7 @@ export function createCharacter(kind) {
     const to = ride ? -ride.steer * 0.35 : speed > 0.6 ? 0 : lookTo;
     p.turn += (to - p.turn) * Math.min(1, dt * 3);
     blob.visible = !ride;
+    blob.scale.setScalar(1 - 0.1 * Math.min(1, p.gait) * Math.cos(2 * p.phase - 0.45) * (p.gait > 1.1 ? -1.6 : 1)); // wider as the body comes down
     herd.put(0, p);
     herd.send();
   };

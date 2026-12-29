@@ -26,6 +26,7 @@ const SEA = {
   mirror: 0.3,        // how much is mirrored (lakes 0.55)
   fog: [90, 430],     // haze on the sea starts / is full, in units (the land: 40 / 140)
 };
+export const SEA_SKY = new THREE.Color(SEA.sky); // changes with the time of day (daynight.js)
 const FALLS = 'M_Waterfall';
 const FOAM = 'M_Foam'; // foam patches modelled in Blender (round rocks, under falls): they shimmer
 
@@ -153,7 +154,7 @@ function makeWater(color, foamAmount, maps, kind, sea = false) {
     uMirror: { value: sea ? SEA.mirror : 0.55 },
     uSeaFog: { value: new THREE.Vector2(...SEA.fog) },
   };
-  if (sea) uniforms.uSky = { value: new THREE.Color(SEA.sky) };
+  if (sea) uniforms.uSky = { value: SEA_SKY };
   const material = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: kind === 'falls' ? 0.6 : 0.28, metalness: 0 });
   material.envMapIntensity = 0.5;
   material.onBeforeCompile = (shader) => {

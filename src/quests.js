@@ -36,9 +36,9 @@ export const QUESTS = [
     name: '小紫', role: '紫斑蝶觀察員', color: '#6b52a8',
     look: { kind: 'bear', top: '#f0b93c', accent: '#7d68c8', wear: ['cap', 'vest', 'flag'] },
     title: '護送紫斑蝶過國道',
-    hello: [['你好，我是台灣黑熊小紫。看到我胸前的 V 字了嗎？那就是我的名牌。', 'Hello, I am Xiaozi, a Formosan black bear. See the V on my chest? That is my name tag.'], ['噓，你看上面！紫斑蝶在山谷裡躲過冬天，現在要往北飛了。', 'Look up! The purple crows spent the winter in this valley, and now they are heading north.']],
-    ask: ['可是國道 3 號擋在路上，車子又快又大。你願意幫牠們開一條安全的路嗎？', 'But National Freeway 3 is in their way, with big, fast cars. Will you help me make them a safe way across?'],
-    thanks: ['全部平安飛過去了！那我問你……', 'They all made it! Now tell me…'],
+    hello: [['你好，我是台灣黑熊小紫。看到我胸前的 V 字了嗎？那就是我的名牌。', 'Hello, I am Xiaozi, a Formosan black bear. See the V on my chest? That is my name tag.'], ['你看馬路那邊！紫斑蝶在山谷裡躲過冬天，現在要往北飛，可是牠們飛得好低，一過國道就被車子撞落。', 'Look over at the road! The purple crows spent the winter in this valley. Now they are heading north, but they fly so low that the cars knock them down.']],
+    ask: ['這裡還沒有防護網，我一隻熊忙不過來。你願意幫牠們開一條安全的路嗎？', 'There is no net here yet, and I cannot do it alone. Will you help me make them a safe way across?'],
+    thanks: ['你看，牠們飛得好高，全部平安過去了！以後這裡都會是這樣。那我問你……', 'Look how high they fly: they all make it! From now on it will stay this way. Now tell me…'],
     quiz: {
       q: ['路邊的防護網，為什麼要架到約 4 公尺高？', 'Why does the net beside the road stand about 4 metres high?'],
       options: ['讓蝴蝶飛高，避開大車', '把蝴蝶抓起來數一數', '幫車子擋風'],
@@ -54,7 +54,7 @@ export const QUESTS = [
     look: { kind: 'macaque', top: '#c8453c', accent: '#5a9a6a', wear: ['straw', 'can', 'vest'], size: 1.05 },
     title: '幫花園留住蝴蝶',
     hello: [['你好，我是台灣獼猴阿藤，在這裡照顧花園。看到我的猴子朋友，請不要餵食，我們會自己找吃的。', 'Hello, I am Ateng, a Formosan macaque, and I look after this garden. If you meet my friends, please do not feed them: we find our own food.']],
-    ask: ['我想請大白斑蝶住下來，可是牠們總是停一下就飛走。你幫我想想，花園裡到底少種了什麼？', 'I want the paper kites to stay, but they always leave. Will you help me find out what the garden is missing?'],
+    ask: ['後面那塊花圃枯掉了，大白斑蝶總是停一下就飛走。你幫我想想，花園裡到底少種了什麼？', 'The beds behind me have withered, and the paper kites never stay. Will you help me find out what the garden is missing?'],
     thanks: ['你看，牠們住下來了！', 'Look, they are staying!'],
     quiz: {
       q: ['想讓蝴蝶長住，花園裡要種什麼？', 'What must a garden grow if butterflies are to stay?'],
@@ -71,8 +71,8 @@ export const QUESTS = [
     look: { kind: 'magpie', top: '#c8453c', accent: '#c8453c', wear: ['straw', 'apron'] },
     title: '一起守住黃蝶的家',
     hello: [['來，坐一下。我是台灣藍鵲黃婆婆。我們藍鵲一家人會一起顧巢，就像美濃人一起顧這座山谷。', 'Come, sit down. I am Granny Huang, a Taiwan blue magpie. We magpies guard the nest as a family, the way the people of Meinong guard this valley.']],
-    ask: ['1990 年代，這座山谷差一點變成水庫。你想不想看看，如果沒有人站出來，這裡會變成什麼樣子？', 'In the 1990s this valley nearly became a reservoir. Do you want to see what would have happened if nobody had stood up?'],
-    thanks: ['森林還在，黃蝶也還在。謝謝你陪我守著。', 'The forest is still here, and so are the butterflies. Thank you for standing with me.'],
+    ask: ['你看那排紅旗，那是要蓋大壩的地方。1990 年代，美濃真的遇過這件事。如果沒有人站出來，這裡會變成什麼樣子？跟我一起守住它好嗎？', 'See the red flags? A dam is to stand there. In the 1990s this really happened to Meinong. What would become of the valley if nobody stood up? Will you help me guard it?'],
+    thanks: ['紅旗拆掉了，換成我們的黃絲帶。森林還在，黃蝶也回來了，謝謝你！', 'The red flags are gone, and our yellow ribbons are up. The forest is still here, and the butterflies are back. Thank you!'],
     quiz: {
       q: ['淡黃蝶的毛毛蟲，吃什麼樹的葉子？', 'Which tree feeds the lemon emigrant\'s caterpillars?'],
       options: ['鐵刀木', '樟樹', '台灣檫樹'],
@@ -88,7 +88,7 @@ export const QUESTS = [
     look: { kind: 'deer', top: '#dfe6ea', accent: '#5f86a8', wear: ['antlers', 'glasses', 'vest', 'book'], size: 1.03 },
     title: '陪黃裳鳳蝶長大',
     hello: [['歡迎！我是昆蟲館的梅花鹿馬博士，頭上這對角是我的招牌。你知道蝴蝶小時候長什麼樣子嗎？', 'Welcome! I am Dr Ma of the insect museum, the sika deer with the fine antlers. Do you know what a butterfly looks like as a baby?']],
-    ask: ['我這裡有一顆黃裳鳳蝶的卵。牠是台灣自己的鳥翼蝶親戚，也是保育類。你願意陪牠長大嗎？', 'Here is the egg of a golden birdwing, Taiwan\'s own relative of the birdwings, and a protected one. Will you help it grow up?'],
+    ask: ['我們的馬兜鈴枯了，黃裳鳳蝶好久沒來產卵。牠是台灣自己的鳥翼蝶親戚，也是保育類。你願意把馬兜鈴種回來，陪牠長大嗎？', 'Our pipevine has withered, and the golden birdwing has not laid an egg here for a long time. It is Taiwan\'s own relative of the birdwings, and protected. Will you bring the vine back and help one grow up?'],
     thanks: ['牠張開翅膀了！你是個很有耐心的保母。', 'Its wings are open! You are a patient babysitter.'],
     quiz: {
       q: ['蝴蝶的一生，順序是哪一個？', 'Which is the right order of a butterfly\'s life?'],
@@ -106,7 +106,7 @@ export const QUESTS = [
     title: '把標本箱裡的蝴蝶放回天空',
     hello: [['你好，我是石虎小木。我們石虎在野外估計剩不到 500 隻，所以一種動物變少的時候，我特別懂。', 'Hello, I am Xiaomu, a leopard cat. Fewer than 500 of us are left in the wild, so I know what it means when a kind grows rare.'], ['這個箱子，是埔里的一段往事。', 'This case holds a piece of Puli\'s past.']],
     ask: ['以前，好多好多蝴蝶被抓來這裡做成標本，賣到國外。如果可以重來一次，你願意幫我打開它嗎？', 'Long ago, a great many butterflies were brought here, pinned and sold abroad. If we could do it over, would you help me open it?'],
-    thanks: ['你看，牠們飛起來了。', 'Look at them fly.'],
+    thanks: ['你看，牠們飛起來了。貨箱也搬走了，那裡現在是大家的食草教室。', 'Look at them fly. The crates are gone too: that place is our plant classroom now.'],
     quiz: {
       q: ['1960 到 1975 年，每年大約有多少隻蝴蝶被送來加工？', 'From 1960 to 1975, about how many butterflies were sent here every year?'],
       options: ['超過 2,000 萬隻', '大約 2 萬隻', '大約 20 萬隻'],
@@ -122,13 +122,13 @@ export const QUESTS = [
     look: { kind: 'bear', top: '#e8cf9a', accent: '#4f8f6a', wear: ['straw', 'pack', 'scarf'], size: 1.04 },
     title: '種出一片樟樹林',
     hello: [['慢慢走，聞聞看，這就是樟樹的味道。我是黑熊樟伯，台灣唯一的原生熊。', 'Take your time and breathe in: this is the smell of camphor. I am Uncle Zhang, a black bear, Taiwan\'s only native kind.']],
-    ask: ['約 50 年前，這裡種下了一棵棵小樟樹。你願意陪我，把這 50 年再走一遍嗎？', 'About 50 years ago, little camphor trees were planted here. Will you walk those 50 years with me again?'],
+    ask: ['約 50 年前，我旁邊這片空地還沒有樹，也沒有青帶鳳蝶。你願意陪我種下小樟樹，把這 50 年走一遍嗎？', 'About 50 years ago this ground beside me was bare: no trees, no bluebottles. Will you plant the little camphors with me and walk through those 50 years?'],
     thanks: ['從小苗到森林，你都看見了。', 'From seedling to forest: you have seen it all.'],
     quiz: {
       q: ['青帶鳳蝶的毛毛蟲，靠哪一種樹長大？', 'Which tree feeds the common bluebottle\'s caterpillars?'],
       options: ['樟樹', '鐵刀木', '台灣檫樹'],
       yes: ['就是樟樹！種下一棵樹，很多年後，會有蝴蝶來謝謝你。', 'Camphor! Plant a tree, and years later butterflies will come to thank you.'],
-      no: ['你現在就站在這種樹的林子裡喔。', 'You are standing in a forest of it right now.'],
+      no: ['就是你剛剛種下的那種樹喔。', 'The very tree you have just planted.'],
     },
     bye: ['這片森林和溪谷，調查到 148 種蝴蝶。慢慢找，不急。', 'A survey found 148 kinds of butterflies in this forest and valley. Look for them slowly.'],
   },
@@ -138,14 +138,14 @@ export const QUESTS = [
     name: '阿檫', role: '山林巡守員', color: '#a84a34',
     look: { kind: 'salmon', top: '#a84a34', accent: '#a84a34', wear: ['straw', 'pack', 'bag'], size: 1.04 },
     title: '把檫樹種回來',
-    hello: [['辛苦你爬上來了！我是櫻花鉤吻鮭阿檫，特地穿雨鞋上岸來看這棵樹。', 'You made it up here! I am Acha, a landlocked salmon. I put on my rain boots to come ashore and see this tree.'], ['我們曾經只剩 253 尾，有人守護，才慢慢多起來。這棵樹，也需要有人守著。', 'There were once only 253 of us. We came back because people cared. This tree needs somebody too.']],
-    ask: ['國寶蝶「寬尾鳳蝶」的寶寶，只吃這種台灣檫樹。如果有一天樹不見了，會發生什麼事？跟我一起看看。', 'The caterpillars of our national treasure, the broad-tailed swallowtail, eat only this tree. What if it were gone one day? Let us see.'],
+    hello: [['辛苦你爬上來了！我是櫻花鉤吻鮭阿檫，特地穿雨鞋上岸，想找一棵樹。', 'You made it up here! I am Acha, a landlocked salmon. I put on my rain boots and came ashore to look for a tree.'], ['我們曾經只剩 253 尾，有人守護，才慢慢多起來。所以不見的東西，是可以找回來的。', 'There were once only 253 of us. We came back because people cared. So what is lost can be brought back.']],
+    ask: ['你看，那棵台灣檫樹不見了，國寶蝶「寬尾鳳蝶」也不見了。這兩件事有關係嗎？跟我一起去看看，把樹種回來。', 'Look: the Taiwan sassafras is gone, and so is our national treasure, the broad-tailed swallowtail. Are the two connected? Come and see, and let us plant it again.'],
     thanks: ['樹回來了，牠也回來了。', 'The tree is back, and so is the butterfly.'],
     quiz: {
       q: ['沒有台灣檫樹，寬尾鳳蝶的寶寶可以改吃別的樹嗎？', 'Without Taiwan sassafras, could its caterpillars eat another tree?'],
       options: ['不行，牠只吃台灣檫樹', '可以，什麼樹都吃', '可以，改喝花蜜就好'],
       yes: ['對，只有這一種。所以保護這棵樹，就是保護牠。', 'Right, only this one. So protecting the tree is protecting the butterfly.'],
-      no: ['剛剛樹一不見，蝴蝶怎麼了？', 'What happened to the butterflies when the tree was gone?'],
+      no: ['剛剛樹種回來以前，這裡有蝴蝶嗎？', 'Were there any butterflies here before the tree came back?'],
     },
     bye: ['在山裡看到牠，靜靜看就好，那是很難得的緣分。', 'If you ever meet one in the mountains, just watch quietly. It is a rare gift.'],
   },
@@ -170,6 +170,10 @@ export const QUESTS = [
 
 /** what every guide says once the mission is done */
 export const AGAIN = ['又見面了！想再做一次任務，還是再考你一題？', 'We meet again! Another go at the mission, or the question once more?'];
+/** at night they talk about the night */
+export const NIGHT_TALK = [
+  '路燈都亮了，晚上的島好漂亮。', '去東北角的廣場放一盞天燈吧！', '你看草地上，有螢火蟲！', '蝴蝶都睡了，我們小聲一點。', '101 的燈亮了，好像一節一節的竹子。', '聽，蟋蟀在唱歌。', '摩天輪晚上最美，去看過了嗎？', '按 T，天就會亮喔。',
+];
 export const LATER = ['沒關係，準備好了再來找我。', 'No problem. Come back when you are ready.'];
 export const ALL_DONE = ['9 個章都蓋滿了！從今天起，你也是守護蝴蝶的人。', 'All nine stamps! From today, you too are a keeper of butterflies.'];
 

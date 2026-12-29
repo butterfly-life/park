@@ -46,6 +46,15 @@ export class WalkMap {
     for (const [x, y, r] of solids) this.addSolid(x, -y, r);
   }
 
+  /** a cell opens or closes (a zone before and after its mission, src/world.js) */
+  setFlag(c, flag) {
+    if ((this.f[c] & 1) !== (flag & 1)) {
+      const d = flag & 1 ? 1 : -1;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) this.w[c + dj * this.nx + di] += d;
+    }
+    this.f[c] = flag;
+  }
+
   /** a round thing to walk round at Three.js (x, z), radius r (the guides, parked bicycles); returns it for removeSolid */
   addSolid(x, z, r) {
     const s = { x, z, r: r + BODY };

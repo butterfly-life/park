@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Herd } from './people.js';
 import { SPECIES } from './animals.js';
+import { traitFields, perform, actStep, stopAct, TRICK, ON_THE_SPOT } from './traits.js';
 
 // The visitor (2026-12-28): one of the six animals of animals.js, chosen on the opening card (cast.js), with an orange
 // scarf and a little backpack that nobody else wears. About 0.8 units tall = 1.6 m (1 unit = 2 m, docs/05). Faces local
@@ -39,7 +40,6 @@ export function createCharacter(kind) {
       herd = one[k] = new Herd(k, 1);
       herd.dress(0, heroLook(k), 0.42);
       herd.mesh.count = 1;
-      herd.mesh.setMatrixAt(0, new THREE.Matrix4().makeScale(SPECIES[k].size, SPECIES[k].size, SPECIES[k].size));
     }
     root.add(herd.mesh);
     root.userData.kind = k;
@@ -47,11 +47,21 @@ export function createCharacter(kind) {
   };
   root.userData.become(kind);
 
-  const p = { turn: 0, wave: 0, talk: 0, gait: 0, phase: 0, ride: 0, pedal: 0, steer: 0 };
+  const p = { ...traitFields(), turn: 0, wave: 0, talk: 0, gait: 0, phase: 0, ride: 0, pedal: 0, steer: 0 };
+  /** what its kind does (traits.js): the space bar, or a click on the animal */
+  root.userData.trick = () => {
+    const name = p.gait > 0.3 ? TRICK[root.userData.kind] : ON_THE_SPOT[root.userData.kind];
+    if (p.ride > 0.05 || !perform(p, name === 'sit' && p.gait > 0.3 ? 'leapUp' : name)) return null;
+    return name;
+  };
+  const HOME = new THREE.Vector3();
   let lookTo = 0;
   let lookTimer = 2;
   /** speed: units per second actually moved this frame; ride: null, or the bicycle's { pedal, steer } */
   root.userData.animate = (dt, speed, ride = null) => {
+    if (ride || (p.sit > 0 && speed > 0.3)) stopAct(p);
+    actStep(p, dt);
+    if (p.fly || p.swim || p.sit || p.leap) speed = 0;
     // a round of the legs in 0.6 s walking, 0.43 s running (people.js, folkPose)
     p.phase += dt * (speed > 0.05 ? 6.6 + speed * 1.2 : p.gait > 0.05 ? 5 : 0);
     const run = Math.min(1, Math.max(0, (speed - 3.8) / 2.2));
@@ -70,8 +80,10 @@ export function createCharacter(kind) {
     const to = ride ? -ride.steer * 0.35 : speed > 0.6 ? 0 : lookTo;
     p.turn += (to - p.turn) * Math.min(1, dt * 3);
     blob.visible = !ride;
+    blob.material.opacity = 1 / (1 + Math.max(0, p.lift) * 1.6);
     blob.scale.setScalar(1 - 0.1 * Math.min(1, p.gait) * Math.cos(2 * p.phase - 0.45) * (p.gait > 1.1 ? -1.6 : 1)); // wider as the body comes down
     herd.put(0, p);
+    herd.stand(0, p, HOME, root.userData.size);
     herd.send();
   };
   return root;

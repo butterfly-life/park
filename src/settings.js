@@ -3,21 +3,20 @@
 //  The things the team fills in: names, links, music. Nothing else needs touching.
 // ============================================================================
 
-/** 團隊小山丘中央石碑上的介紹 */
+/** 山丘上發光的 LOGO：點它時出現的卡片 */
 export const TEAM = {
-  name: '台灣蝴蝶樂園製作團隊', // ← 改成你們的團隊名稱
-  en: 'The team behind the Butterfly Park',
-  intro: '我們用一座台灣形狀的島，說蝴蝶和守護牠們的人的故事。這裡的每座雕像，都通往我們的一個角落。',
+  name: '蝶影浮生', // ← 你們的團隊名稱
+  intro: '我們用一座台灣形狀的島，說蝴蝶和守護牠們的人的故事。',
   members: [], // ← 可以填組員，例如 ['王小明 模型', '陳小美 網頁']
 };
 
-/** 小山丘上的五座雕像。url 填完整網址（要有 https://）；空著的雕像會顯示「準備中」 */
+/** LOGO 卡片上的連結。url 填完整網址（要有 https://）；空著的就不會出現 */
 export const SOCIAL = {
   instagram: { name: 'Instagram', what: '看我們的作品照片和製作過程', url: '' },
   facebook: { name: 'Facebook', what: '追蹤粉絲專頁的最新消息', url: '' },
   youtube: { name: 'YouTube', what: '看樂園的影片', url: '' },
   threads: { name: 'Threads', what: '和我們聊聊天', url: '' },
-  website: { name: '作品網站', what: '看完整的作品介紹', url: '' },
+  website: { name: '我們的網站', what: '看完整的作品介紹', url: 'https://butterfly-life.github.io/home/' },
 };
 
 /** 大喇叭的背景音樂。file 空著：放網頁自己演奏的曲子（沒有版權問題）。

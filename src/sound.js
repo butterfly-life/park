@@ -11,7 +11,7 @@ import { windGustAt } from './wind.js';
 //   night    crickets instead of birds, and frogs near water (this.night, src/daynight.js)
 //   chimes   two bell notes when a story card opens, a rising arpeggio for the ending
 // Browsers only start sound after a click or key press, so it starts on the first one (the opening's
-// button counts). N or the 聲音 button in the corner turns it off and on; the choice is remembered.
+// button counts). The background music has its own switch, the big loudspeaker (music.js); ?sound=0 is silence.
 
 const SCAN_EVERY = 0.4; // s between looks at the map round the character
 const SEA_R = 16; // units: how far the sea is heard
@@ -26,7 +26,7 @@ export class Sound {
     this.water = new Uint8Array(water);
     this.seaCells = seaMask(walk, this.water);
     const url = new URLSearchParams(location.search).get('sound');
-    this.muted = url === '0' || (url !== '1' && localStorage.getItem('park-sound') === 'off');
+    this.muted = url === '0' || (url === null && localStorage.getItem('park-sound') === 'off');
     this.ctx = null;
     this.t = 0;
     this.scanT = 0;
@@ -37,14 +37,6 @@ export class Sound {
     this.stride = 0;
     this.mix = { sea: 0, seaPan: 0, stream: 0, streamPan: 0 };
 
-    this.button = document.getElementById('sound');
-    this.button.addEventListener('click', (e) => {
-      e.stopPropagation();
-      this.toggle();
-    });
-    window.addEventListener('keydown', (e) => {
-      if (e.code === 'KeyN') this.toggle();
-    });
     const first = () => this.unlock();
     window.addEventListener('pointerdown', first, { capture: true });
     window.addEventListener('keydown', first, { capture: true });
@@ -53,18 +45,12 @@ export class Sound {
       if (document.hidden) this.ctx.suspend();
       else if (!this.muted) this.ctx.resume();
     });
-    this.label();
   }
 
-  label() {
-    this.button.textContent = this.muted ? '聲音：關' : '聲音：開';
-    this.button.classList.toggle('off', this.muted);
-  }
-
+  /** the switch of the top left card (hud.js) */
   toggle() {
     this.muted = !this.muted;
     localStorage.setItem('park-sound', this.muted ? 'off' : 'on');
-    this.label();
     if (this.muted) {
       if (this.ctx) this.master.gain.setTargetAtTime(0, this.ctx.currentTime, 0.1);
     } else {
@@ -442,8 +428,9 @@ export class Sound {
   chime(kind) {
     if (!this.ctx || this.muted || this.ctx.state !== 'running') return;
     const ctx = this.ctx;
-    const notes = kind === 'ending' ? [523.3, 659.3, 784, 1046.5] : [784, 987.8]; // C E G C' / G B
+    const notes = { ending: [523.3, 659.3, 784, 1046.5], tick: [880], no: [392, 329.6] }[kind] ?? [784, 987.8]; // C E G C' / A / G E / G B
     const gap = kind === 'ending' ? 0.22 : 0.16;
+    const loud = kind === 'tick' ? 0.4 : 1;
     notes.forEach((f, i) => {
       const t = ctx.currentTime + 0.05 + i * gap;
       for (const [mult, amp] of [[1, 1], [2.01, 0.35], [3.98, 0.12]]) {
@@ -451,7 +438,7 @@ export class Sound {
         const o = ctx.createOscillator();
         const g = ctx.createGain();
         o.frequency.value = f * mult;
-        this.env(g, t, LEVEL.chime * amp, 0.01, 1.6 / mult);
+        this.env(g, t, LEVEL.chime * amp * loud, 0.01, 1.6 / mult);
         o.connect(g).connect(this.soft);
         o.start(t);
         o.stop(t + 1.7);

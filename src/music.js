@@ -3,9 +3,9 @@ import { MUSIC } from './settings.js';
 import { noLines } from './watercolor.js';
 
 // The park's music, played by the big loudspeaker by the entrance avenue (zone_extras.py: Park_Loudspeaker). It is heard
-// all over the island, softly, and louder the nearer one comes to the horn. E at the loudspeaker, B or the 音樂 button
-// switches it. The tune is made on the spot with the Web Audio API and was written for this park, so there is nothing to
-// license; settings.js can name an mp3 to play instead. It goes through sound.js (N, 聲音, silences everything).
+// all over the island, softly, and louder the nearer one comes to the horn. A click at the loudspeaker is the
+// one and only switch. The tune is made on the spot with the Web Audio API and was written for this park, so there is nothing to
+// license; settings.js can name an mp3 to play instead. It goes through sound.js.
 
 const BPM = 92;
 const EIGHTH = 30 / BPM;
@@ -77,31 +77,17 @@ export class Music {
     this.notes = floatingNotes(this.mouth, this.face);
     scene.add(this.notes.group);
 
-    this.button = document.getElementById('music');
-    this.button.addEventListener('click', () => (this.button.blur(), this.toggle()));
-    window.addEventListener('keydown', (e) => {
-      if (e.code === 'KeyB' && !e.repeat) this.toggle();
-    });
-    if (data) interact.add({ p: this.mouth.clone().add(new THREE.Vector3(0, -0.9, 0)), near: 5, first: 1.1, html: () => `<b>大喇叭</b>${this.playing ? '關掉音樂' : '播放音樂'}<kbd>E</kbd>`, act: () => this.toggle(true) });
-    this.label();
+    if (data) interact.add({ p: this.mouth.clone().add(new THREE.Vector3(0, -0.9, 0)), near: 5, first: 1.1, html: () => `<b>大喇叭</b>${this.playing ? '關掉音樂' : '播放音樂'}`, act: () => this.toggle() });
   }
 
-  /** wanted and not silenced by the 聲音 button */
   get playing() {
-    return this.on && !this.sound.muted;
+    return this.on;
   }
 
-  label() {
-    this.button.textContent = this.playing ? '音樂：開' : '音樂：關';
-    this.button.classList.toggle('off', !this.playing);
-  }
-
-  toggle(tell = false) {
-    this.on = !this.playing;
+  toggle() {
+    this.on = !this.on;
     localStorage.setItem('park-music', this.on ? 'on' : 'off');
-    if (this.on && this.sound.muted) this.sound.toggle(); // music wanted: the sound comes back with it
-    this.label();
-    if (tell) this.toast(this.on ? '♪ 大喇叭開始播放音樂，整座島都聽得到' : '音樂關掉了，聽聽風和鳥叫聲', 3);
+    this.toast(this.on ? '♪ 大喇叭開始播放音樂，整座島都聽得到' : '音樂關掉了，聽聽風和鳥叫聲', 3);
   }
 
   build(ctx) {
@@ -131,7 +117,6 @@ export class Music {
 
   /** pos: the visitor; yaw: the camera's heading; quiet: a talk or a scene is going on */
   update(dt, pos, yaw, quiet) {
-    if (this.sound.muted !== this.wasMuted) (this.wasMuted = this.sound.muted), this.label();
     const ctx = this.sound.ctx;
     const live = ctx && ctx.state === 'running' && !this.sound.muted;
     if (live && !this.ctx) this.build(ctx);

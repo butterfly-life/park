@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { patchMaterial, seeThrough } from './look.js';
 import { cloudShade } from './clouds.js';
 import { WIND_GLSL, windUniforms } from './wind.js';
-import { WATERCOLOR, keepGlints } from './watercolor.js';
+import { keepGlints } from './watercolor.js';
 
 // Water in the Kode Clubs / Coastal World style: light turquoise shallows and deeper blue away from the
 // banks, a web of bright ripple lines wobbling on the surface, white foam right along the shore (and round
@@ -26,7 +26,8 @@ const SEA = {
   mirror: 0.3,        // how much is mirrored (lakes 0.55)
   fog: [90, 430],     // haze on the sea starts / is full, in units (the land: 40 / 140)
 };
-export const SEA_SKY = new THREE.Color(SEA.sky); // changes with the time of day (daynight.js)
+// changes with the time of day (daynight.js): the sky the sea mirrors, where the sun stands, its light, how strong its path
+export const SEA_SKY = { sky: new THREE.Color(SEA.sky), sun: { value: new THREE.Vector3(0, 1, 0) }, glow: { value: new THREE.Color('#fff3cf') }, path: { value: 0 } };
 const FALLS = 'M_Waterfall';
 const FOAM = 'M_Foam'; // foam patches modelled in Blender (round rocks, under falls): they shimmer
 
@@ -121,6 +122,25 @@ const WATER_FRAGMENT = /* glsl */ `
   vec3 view = normalize(cameraPosition - vWaterW);
   float fres = pow(1.0 - clamp(dot(nw, view), 0.0, 1.0), 4.0);
   col = mix(col, uSky, fres * uMirror * (1.0 - foam));
+#ifdef WC_SEA
+  // the sun's road over the water: dashes of light under it, long and dense far out, broken near by; written in the
+  // measures of the picture (angle to the side, logarithm of the distance), so they stay strokes everywhere
+  {
+    vec2 to = vWaterW.xz - cameraPosition.xz;
+    float dist = length(to);
+    vec2 sd = normalize(uSun.xz + 1e-4), dir = to / max(dist, 0.01);
+    float side = dir.x * sd.y - dir.y * sd.x, ahead = dot(dir, sd);
+    float wide = 0.05 + 0.16 * smoothstep(0.6, 0.0, abs(uSun.y)) + 0.12 * smoothstep(60.0, 4.0, dist);
+    float road = smoothstep(wide, wide * 0.15, abs(side)) * step(0.0, ahead);
+    float strokes = vnoise(vec2(side * 34.0 + uTime * 0.2, log(max(dist, 0.5)) * 21.0 + uTime * 0.7)) * 0.65
+                  + vnoise(vec2(side * 85.0 - uTime * 0.3, log(max(dist, 0.5)) * 48.0 - uTime * 0.9)) * 0.35;
+    float light = smoothstep(0.62 - 0.34 * road, 0.72 - 0.3 * road, strokes) * road * uPath * (1.0 - foam);
+    float warm = smoothstep(0.75, 0.0, abs(side)) * step(0.0, ahead) * smoothstep(6.0, 120.0, dist) * uPath;
+    col = mix(col, uGlow, warm * 0.42);
+    col = mix(col, mix(uGlow, vec3(1.0, 0.95, 0.78), 0.55), light * 0.92);
+    vSunRoad = light;
+  }
+#endif
 
   diffuseColor.rgb = mix(col, vec3(1.0), foam);
   vWaterBend = mix(nw, vec3(0.0, 1.0, 0.0), foam);
@@ -154,7 +174,7 @@ function makeWater(color, foamAmount, maps, kind, sea = false) {
     uMirror: { value: sea ? SEA.mirror : 0.55 },
     uSeaFog: { value: new THREE.Vector2(...SEA.fog) },
   };
-  if (sea) uniforms.uSky = { value: SEA_SKY };
+  if (sea) Object.assign(uniforms, { uSky: { value: SEA_SKY.sky }, uSun: SEA_SKY.sun, uGlow: SEA_SKY.glow, uPath: SEA_SKY.path });
   const material = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: kind === 'falls' ? 0.6 : 0.28, metalness: 0 });
   material.envMapIntensity = 0.5;
   material.onBeforeCompile = (shader) => {
@@ -165,7 +185,7 @@ function makeWater(color, foamAmount, maps, kind, sea = false) {
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        `#include <common>\n${COMMON}\nuniform vec3 uShallow;\nuniform vec3 uDeep;\nuniform float uFoam;\nuniform float uMirror;\nuniform vec2 uSeaFog;\nvec3 vWaterBend = vec3(0.0, 1.0, 0.0);`,
+        `#include <common>\n${COMMON}\nuniform vec3 uShallow;\nuniform vec3 uDeep;\nuniform float uFoam;\nuniform float uMirror;\nuniform vec2 uSeaFog;\nvec3 vWaterBend = vec3(0.0, 1.0, 0.0);\nfloat vSunRoad = 0.0;${sea ? '\n#define WC_SEA\nuniform vec3 uSun;\nuniform vec3 uGlow;\nuniform float uPath;' : ''}`,
       )
       .replace('#include <color_fragment>', `#include <color_fragment>\n${kind === 'falls' ? FALLS_FRAGMENT : WATER_FRAGMENT}`)
       // light the gently waving surface (world normal -> view space)
@@ -174,13 +194,13 @@ function makeWater(color, foamAmount, maps, kind, sea = false) {
     if (sea) {
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <fog_fragment>',
-        '#ifdef USE_FOG\ngl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, smoothstep(uSeaFog.x, uSeaFog.y, vFogDepth));\n#endif',
+        '#ifdef USE_FOG\ngl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, smoothstep(max(uSeaFog.x, fogNear), max(uSeaFog.y, fogFar), vFogDepth) * (1.0 - 0.6 * vSunRoad));\n// by the lamps of the evening the road still burns: it is light, not a painted colour\ngl_FragColor.rgb = mix(gl_FragColor.rgb, uGlow * 1.08, vSunRoad * 0.55 * uPath);\n#endif',
       );
     }
     cloudShade.apply(shader); // the sparkle goes dull under a passing cloud
   };
   material.customProgramCacheKey = () => `water-${kind}${sea ? '-sea' : ''}+cloud`;
-  if (WATERCOLOR && kind !== 'falls') keepGlints(material); // sun glints stay as bare paper
+  if (kind !== 'falls') keepGlints(material); // sun glints stay as bare paper
   return material;
 }
 
@@ -214,7 +234,7 @@ export function dressWater(island, walk, buf, sky) {
     uSky: { value: sky },
   };
   const made = new Map();
-  const counts = { water: 0, falls: 0, foam: 0 };
+  const counts = { water: 0, falls: 0, foam: 0, surfaces: [] };
   island.traverse((o) => {
     if (!o.isMesh) return;
     const name = o.material.name;
@@ -225,6 +245,7 @@ export function dressWater(island, walk, buf, sky) {
       o.castShadow = false;
       o.receiveShadow = true;
       counts[kind]++;
+      if (kind === 'water') counts.surfaces.push(o);
     } else if (name === FOAM && !made.has(o.material)) {
       made.set(o.material, true);
       patchMaterial(o.material, seeThrough, shimmer, cloudShade);

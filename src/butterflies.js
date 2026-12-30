@@ -1,11 +1,10 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { grade, patchMaterial } from './look.js';
+import { patchMaterial } from './look.js';
 
 // Live butterflies. 02_專案資料/taiwan_scripts/export_web.py takes every *Butterflies* swarm out of the
-// glb and lists each butterfly (where it was, wingspan, wing colours, which swarm) in
-// public/data/butterflies.json, with the flower heads near them. Here they fly: one instanced mesh, the
-// wings beat in the vertex shader (aFlap), the flight is worked out on the CPU (615 butterflies is cheap).
+// glb and lists each butterfly (where it was, wingspan, species, which swarm) in
+// public/data/butterflies.json, with the flower heads near them. Here they fly: one instanced mesh for
+// each species, the wings beat in the vertex shader (aFlap), the flight is worked out on the CPU (888 butterflies is cheap).
 //
 // What they do: flit between goals round the spots Blender put them (never straight: a wobble on top),
 // glide now and then, land on a flower and sit with the wings folded or slowly opening, scatter when the
@@ -25,7 +24,6 @@ const SIT = [3, 9]; // seconds on a flower
 const DANCE = 0.05; // chance per second that two close neighbours start a dance
 const DANCERS = 0.1; // at most this share of a swarm dancing at once (always at least one pair allowed)
 const ACTIVE_R = 80; // swarms further than this from the camera stop moving (too small to see)
-const BODY = new THREE.Color('#3E2E26'); // M_Dark in Blender
 
 const FLY = 0;
 const LANDING = 1;
@@ -35,84 +33,91 @@ const STREAMING = 4;
 const TAU = Math.PI * 2;
 const rand = (a, b) => a + Math.random() * (b - a);
 
-// ---------------------------------------------------------------- the mesh (one butterfly, 1 unit across)
-// wing outlines from blender_scripts/island_lib.py (WING_UP, WING_LO): u out from the body, v forward
-const WING_UP = [[0, 0.05], [0.25, 0.35], [0.55, 0.6], [0.85, 0.7], [1, 0.6], [0.98, 0.35], [0.8, 0.12], [0.45, 0], [0.1, -0.02]];
-const WING_LO = [[0.05, -0.02], [0.4, -0.08], [0.62, -0.3], [0.6, -0.55], [0.42, -0.65], [0.22, -0.5], [0.08, -0.25]];
+// ---------------------------------------------------------------- the wings
+// Every butterfly is a real species (2026-12-29): the wings have that species' own outline and pattern, on the upper side
+// and on the under side, traced from reference photos (02_專案資料/butterfly_art → textures/butterflies.png + .json; here
+// data/wings.json, and the picture comes with the island's glb, where the resting and the big ones use it as well).
+let ART = null; // { species, size, tile, map }
 
-function tagged(geometry, part, side) {
-  const g = geometry.index ? geometry.toNonIndexed() : geometry;
-  g.deleteAttribute('uv');
-  const n = g.attributes.position.count;
-  g.setAttribute('aPart', new THREE.Float32BufferAttribute(new Array(n).fill(part), 1));
-  g.setAttribute('aSide', new THREE.Float32BufferAttribute(new Array(n).fill(side), 1));
+/** wings.json and the picture; before the first butterfly is made */
+export function useWings(data, map) {
+  ART = { ...data, map };
+  map.anisotropy = 4;
+}
+
+/** the species' Chinese and English name */
+export const nameOfSpecies = (key) => [ART.species[key].zh, ART.species[key].en];
+
+// one butterfly, 1 unit from tip to tip. Local space: x across the wings, y up, z forward (head)
+function butterflyGeometry(key, fine) {
+  const S = ART.species[key];
+  const T = ART.tile;
+  const [W, H] = ART.size;
+  const pos = [];
+  const nor = [];
+  const uv = [];
+  const low = []; // the same place on the picture of the under side
+  const side = [];
+  const at = (k, part, x, y) => [(S.tiles[k][0] + T.x + x * T.s) / W, (S.tiles[k][1] + T[part] - y * T.s) / H];
+  const skin = (u, v) => [(S.tiles[0][0] + 2 + u * (T.w - 4)) / W, (S.tiles[0][1] + T.body + 2 + v * (T.bodyH - 4)) / H];
+  const put = (p, n, a, b, s) => (pos.push(...p), nor.push(...n), uv.push(...a), low.push(...b), side.push(s));
+  for (const s of [1, -1]) {
+    for (const [part, y] of [['hind', -0.004], ['fore', 0.004]]) {
+      const ring = S[part + (fine ? '' : 'Low')];
+      for (const t of THREE.ShapeUtils.triangulateShape(ring.map(([x, z]) => new THREE.Vector2(x, z)), [])) {
+        let [a, b, c] = t.map((i) => ring[i]);
+        // the corners run so that the front of the face looks up on both sides
+        if (((b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1])) * s < 0) [b, c] = [c, b];
+        for (const [x, z] of [a, b, c]) put([s * x * 0.5, y, z * 0.5], [0, 1, 0], at(0, part, x, z), at(1, part, x, z), s);
+      }
+    }
+  }
+  // the body, turned, skinned with the species' own strip (head 0 .. end 1, its back in the middle)
+  const prof = [[0, 0.012], [0.1, 0.04], [0.17, 0.028], [0.32, 0.054], [0.48, 0.036], [0.62, 0.042], [1, 0.006]];
+  const N = fine ? 8 : 5;
+  const spot = (u, r, i) => {
+    const a = (i / N) * TAU;
+    return [[Math.sin(a) * r * 0.5, Math.cos(a) * r * 0.5, (0.27 - 0.72 * u) * 0.5], [Math.sin(a), Math.cos(a), 0], skin(u, 0.5 + (i > N / 2 ? i / N - 1 : i / N))];
+  };
+  prof.slice(1).forEach(([u1, r1], k) => {
+    const [u0, r0] = prof[k];
+    for (let i = 0; i < N; i++) {
+      const q = [spot(u0, r0, i), spot(u1, r1, i), spot(u1, r1, i + 1), spot(u0, r0, i + 1)];
+      for (const j of [0, 2, 1, 0, 3, 2]) put(q[j][0], q[j][1], q[j][2], q[j][2], 0);
+    }
+  });
+  // the feelers, with their little clubs: thin strips
+  const dark = skin(0.05, 0.5);
+  for (const s of [1, -1]) {
+    const line = [[0.012, 0.015, 0.125], [0.05, 0.045, 0.22], [0.1, 0.06, 0.3], [0.118, 0.062, 0.325]];
+    const wide = [0.004, 0.004, 0.009, 0.007];
+    for (let k = 0; k < 3; k++) {
+      const [p, q] = [line[k], line[k + 1]];
+      const c = [[s * p[0] - wide[k], p[1], p[2]], [s * p[0] + wide[k], p[1], p[2]], [s * q[0] + wide[k + 1], q[1], q[2]], [s * q[0] - wide[k + 1], q[1], q[2]]];
+      for (const j of [0, 2, 1, 0, 3, 2]) put(c[j], [0, 1, 0], dark, dark, 0);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  const set = (n, a, w) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, w));
+  set('position', pos, 3);
+  set('normal', nor, 3);
+  set('uv', uv, 2);
+  set('aUnder', low, 2);
+  set('aSide', side, 1);
   return g;
 }
 
-// local space: x across the wings, y up, z forward (head)
-function butterflyGeometry() {
-  const pos = [];
-  const part = [];
-  const side = [];
-  const fan = (pts, y, p, s) => {
-    const cx = pts.reduce((a, q) => a + q[0], 0) / pts.length;
-    const cz = pts.reduce((a, q) => a + q[1], 0) / pts.length;
-    pts.forEach((a, i) => {
-      let b = pts[(i + 1) % pts.length];
-      let c = a;
-      // face up (+y) so lighting is right from above; the wing beat turns the normal with the wing
-      if ((c[1] - cz) * (b[0] - cx) - (c[0] - cx) * (b[1] - cz) < 0) [c, b] = [b, c];
-      pos.push(cx, y, cz, c[0], y, c[1], b[0], y, b[1]);
-      part.push(p, p, p);
-      side.push(s, s, s);
-    });
-    return [cx, cz];
-  };
-  for (const s of [1, -1]) {
-    for (const shape of [WING_UP, WING_LO]) {
-      const pts = shape.map(([u, v]) => [s * u * 0.5, v * 0.5]);
-      const [cx, cz] = fan(pts, 0, 0, s); // the edge colour over the whole wing
-      const inner = pts.map(([x, z]) => [cx + (x - cx) * 0.62, cz + (z - cz) * 0.62]);
-      fan(inner, 0.012, 1, s); // the inner panel, on both faces
-      fan(inner, -0.012, 1, s);
-    }
-  }
-  const wings = new THREE.BufferGeometry();
-  wings.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  wings.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
-  wings.setAttribute('aPart', new THREE.Float32BufferAttribute(part, 1));
-  wings.setAttribute('aSide', new THREE.Float32BufferAttribute(side, 1));
-
-  const body = new THREE.SphereGeometry(1, 6, 4).scale(0.032, 0.032, 0.155);
-  const head = new THREE.SphereGeometry(0.06, 6, 4).translate(0, 0.01, 0.19);
-  const rod = (x0, y0, z0, x1, y1, z1) => {
-    const d = new THREE.Vector3(x1 - x0, y1 - y0, z1 - z0);
-    const g = new THREE.CylinderGeometry(0.005, 0.008, d.length(), 4, 1, true).translate(0, d.length() / 2, 0);
-    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()));
-    return g.translate(x0, y0, z0);
-  };
-  const parts = [body, head, rod(0.03, 0.03, 0.22, 0.1, 0.12, 0.4), rod(-0.03, 0.03, 0.22, -0.1, 0.12, 0.4)];
-  return mergeGeometries([wings, ...parts.map((g) => tagged(g, 2, 0))]);
-}
-
-// the wing beat: each wing turns about the body (local z) by aFlap, up on the upstroke; normals too
+// the wing beat: each wing turns about the body (local z) by aFlap.x, up on the upstroke; its outer half comes a little
+// late and so bends (aFlap.y); normals too. The front of a face shows the upper side, its back the under side
 const flapPatch = {
-  key: 'bfly',
+  key: 'bfly2',
   apply(shader) {
     shader.vertexShader = shader.vertexShader
-      .replace(
-        '#include <common>',
-        `#include <common>
-attribute float aSide;
-attribute float aPart;
-attribute vec3 aEdge;
-attribute vec3 aInner;
-attribute float aFlap;
-varying vec3 vBflyColor;`,
-      )
+      .replace('#include <common>', '#include <common>\nattribute float aSide;\nattribute vec2 aUnder;\nattribute vec2 aFlap;\nvarying vec2 vUnder;')
       .replace(
         '#include <beginnormal_vertex>',
-        `float bfPhi = aSide * aFlap;
+        `float bfOut = abs(position.x) * 2.0;
+float bfPhi = aSide * (aFlap.x + aFlap.y * bfOut * bfOut);
 float bfC = cos(bfPhi);
 float bfS = sin(bfPhi);
 vec3 objectNormal = vec3(bfC * normal.x - bfS * normal.y, bfS * normal.x + bfC * normal.y, normal.z);`,
@@ -120,15 +125,62 @@ vec3 objectNormal = vec3(bfC * normal.x - bfS * normal.y, bfS * normal.x + bfC *
       .replace(
         '#include <begin_vertex>',
         `vec3 transformed = vec3(bfC * position.x - bfS * position.y, bfS * position.x + bfC * position.y, position.z);
-vBflyColor = aPart < 0.5 ? aEdge : (aPart < 1.5 ? aInner : vec3(${BODY.r.toFixed(4)}, ${BODY.g.toFixed(4)}, ${BODY.b.toFixed(4)}));`,
+vUnder = aUnder;`,
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vBflyColor;')
-      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vBflyColor;')
+      .replace('#include <common>', '#include <common>\nvarying vec2 vUnder;')
+      .replace('#include <map_fragment>', 'diffuseColor *= texture2D(map, gl_FrontFacing ? vMapUv : vUnder);')
       // a touch of their own light, so small wings still read as bright colour in the shade
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vBflyColor * 0.12;');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 0.14;');
   },
 };
+
+/** the butterflies of one flock: one instanced mesh per species. mesh: the group of them, with the material they share */
+class Flock {
+  constructor(name, max, fine) {
+    Object.assign(this, { max, fine });
+    const mat = patchMaterial(new THREE.MeshStandardMaterial({ map: ART.map, roughness: 0.65, side: THREE.DoubleSide }), flapPatch);
+    mat.defines = { ...mat.defines, DN_FRESH: '' }; // never dry and pale (daynight.js)
+    this.mesh = new THREE.Group();
+    this.mesh.name = name;
+    this.mesh.material = mat;
+    this.sets = {};
+  }
+
+  /** room for one more; gives [mesh, its number] */
+  slot(species) {
+    let m = this.sets[species];
+    if (!m) {
+      const geo = butterflyGeometry(species, this.fine);
+      geo.setAttribute('aFlap', new THREE.InstancedBufferAttribute(new Float32Array(this.max * 2), 2).setUsage(THREE.DynamicDrawUsage));
+      m = this.sets[species] = new THREE.InstancedMesh(geo, this.mesh.material, this.max);
+      m.name = `${this.mesh.name}_${species}`;
+      m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      m.frustumCulled = false; // they move; the bounds would be stale
+      m.castShadow = this.mesh.castShadow;
+      m.count = 0;
+      this.mesh.add(m);
+    }
+    return m.count < this.max ? [m, m.count++] : null;
+  }
+
+  put([m, i], matrix, flap, bend) {
+    m.setMatrixAt(i, matrix);
+    m.geometry.attributes.aFlap.setXY(i, flap, bend);
+  }
+
+  empty() {
+    for (const m of this.mesh.children) m.count = 0;
+  }
+
+  send() {
+    for (const m of this.mesh.children) {
+      if (!m.count) continue;
+      m.instanceMatrix.needsUpdate = true;
+      m.geometry.attributes.aFlap.needsUpdate = true;
+    }
+  }
+}
 
 // ---------------------------------------------------------------- the flight
 const _to = new THREE.Vector3();
@@ -147,8 +199,6 @@ export class Butterflies {
     this.walk = walk;
     this.time = 0;
     this.awake = 1; // share of them that is about (main.js: fewer at night)
-    const colors = data.colors.map(([e, i]) => [grade(new THREE.Color(e)), grade(new THREE.Color(i))]);
-    const N = data.list.length;
 
     this.groups = data.groups.map((g) => ({
       name: g.name,
@@ -166,8 +216,8 @@ export class Butterflies {
     }));
     this.flowers = data.flowers.map(([x, y, z]) => ({ p: new THREE.Vector3(x, z + 0.015, -y), taken: false }));
 
-    const edge = new Float32Array(N * 3);
-    const inner = new Float32Array(N * 3);
+    this.flock = new Flock('Butterflies', Math.max(...data.species.map((_, k) => data.list.filter((b) => b[4] === k).length)), false);
+    this.mesh = this.flock.mesh;
     this.bugs = data.list.map(([x, y, z, span, c, gi], i) => {
       const home = new THREE.Vector3(x, z, -y);
       const g = this.groups[gi];
@@ -177,11 +227,10 @@ export class Butterflies {
       g.ymax = Math.max(g.ymax, home.y);
       const above = home.y - this.ground(home.x, home.z);
       if (Number.isFinite(above)) (g.hmin = Math.min(g.hmin, above)), (g.hmax = Math.max(g.hmax, above));
-      colors[c][0].toArray(edge, i * 3);
-      colors[c][1].toArray(inner, i * 3);
       const big = THREE.MathUtils.clamp((span - 0.25) / 0.2, 0, 1);
       return {
-        i,
+        slot: this.flock.slot(data.species[c]),
+        species: data.species[c],
         g,
         span,
         p: home.clone(),
@@ -224,19 +273,6 @@ export class Butterflies {
       });
     }
 
-    const geo = butterflyGeometry();
-    geo.setAttribute('aEdge', new THREE.InstancedBufferAttribute(edge, 3));
-    geo.setAttribute('aInner', new THREE.InstancedBufferAttribute(inner, 3));
-    this.flap = new THREE.InstancedBufferAttribute(new Float32Array(N), 1);
-    this.flap.setUsage(THREE.DynamicDrawUsage);
-    geo.setAttribute('aFlap', this.flap);
-    const mat = patchMaterial(new THREE.MeshStandardMaterial({ roughness: 0.65, side: THREE.DoubleSide }), flapPatch);
-    mat.defines = { ...mat.defines, DN_FRESH: '' }; // never dry and pale (daynight.js)
-    this.mesh = new THREE.InstancedMesh(geo, mat, N);
-    this.mesh.name = 'Butterflies';
-    this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    this.mesh.frustumCulled = false; // they move; the bounds would be stale
-
     // start: most in the air near their spot, about one in five already on a flower
     for (const b of this.bugs) {
       this.wander(b);
@@ -255,14 +291,6 @@ export class Butterflies {
       if (!test.test(g.name)) continue;
       g.members.forEach((i, k) => (this.bugs[i].want = k < Math.round(part * g.members.length) ? 1 : 0));
     }
-  }
-
-  /** the wing colours [edge, inner] of a swarm's first butterfly */
-  colorsOf(name) {
-    const g = this.groups.find((q) => q.name === name);
-    if (!g) return null;
-    const c = (key) => new THREE.Color().fromArray(this.mesh.geometry.attributes[key].array, g.members[0] * 3);
-    return [c('aEdge'), c('aInner')];
   }
 
   /** a swarm that travels: along points (Vector3), over and over. Returns its switch: open = false holds
@@ -484,8 +512,7 @@ export class Butterflies {
       }
       for (const i of ms) this.fly(this.bugs[i], dt, hero);
     }
-    this.mesh.instanceMatrix.needsUpdate = true;
-    this.flap.needsUpdate = true;
+    this.flock.send();
   }
 
   fade(b, dt) {
@@ -595,6 +622,7 @@ export class Butterflies {
   /** wing angle, facing and the instance matrix */
   place(b, dt = 0) {
     let flap;
+    let bend = 0;
     let bob = 0;
     if (b.mode === SITTING) {
       // folded up over the back, now and then slowly spread flat to bask
@@ -611,6 +639,7 @@ export class Butterflies {
       b.glide += ((b.gliding ? 1 : 0) - b.glide) * Math.min(1, dt * 8);
       b.phase += dt * b.rate * TAU * (b.mode === DANCING ? 1.3 : 1) * (1 - 0.85 * b.glide);
       flap = THREE.MathUtils.lerp(0.42 + 0.88 * Math.sin(b.phase), 0.3, b.glide);
+      bend = -0.3 * Math.cos(b.phase) * (1 - b.glide); // the tips come after
       bob = -0.09 * b.span * Math.cos(b.phase) * (1 - b.glide);
       // face where it flies, nose up when climbing, lean into turns
       const hs = Math.hypot(b.v.x, b.v.z);
@@ -622,11 +651,10 @@ export class Butterflies {
       const pitch = THREE.MathUtils.clamp(Math.atan2(b.v.y, Math.max(hs, 0.2)) * 0.7, -0.6, 0.6);
       b.pitch += (pitch - b.pitch) * Math.min(1, dt * 5);
     }
-    if (b.down > 0) (flap = b.v.lengthSq() ? 0.9 : 0.04), (bob = 0), (b.pitch = b.v.lengthSq() ? b.tumble : 0), (b.roll = b.v.lengthSq() ? b.tumble * 0.7 : 0.05);
-    this.flap.array[b.i] = flap;
+    if (b.down > 0) (flap = b.v.lengthSq() ? 0.9 : 0.04), (bob = bend = 0), (b.pitch = b.v.lengthSq() ? b.tumble : 0), (b.roll = b.v.lengthSq() ? b.tumble * 0.7 : 0.05);
     _q.setFromEuler(_e.set(-b.pitch, b.yaw, b.roll, 'YXZ'));
     _m.compose(_s.set(b.p.x, b.p.y + bob, b.p.z), _q, _size.setScalar(b.span * b.vis * (b.edge ?? 1)));
-    this.mesh.setMatrixAt(b.i, _m);
+    this.flock.put(b.slot, _m, flap, bend);
   }
 
   /** how many are flying, landing, sitting, dancing, travelling (for checking in the console) */
@@ -637,41 +665,28 @@ export class Butterflies {
   }
 }
 
-/** Butterflies a scene moves itself. add({ colors, span, path }): path(t, out) gives the place after t
+/** Butterflies a scene moves itself. add({ species, span, path }): path(t, out) gives the place after t
  * seconds; until go(i) is called it lies still at path(0) with open wings, like a pinned specimen */
 export class LooseButterflies {
   constructor(max = 460) {
-    const geo = butterflyGeometry();
-    const at = (n) => new THREE.InstancedBufferAttribute(new Float32Array(max * n), n);
-    geo.setAttribute('aEdge', (this.edge = at(3)));
-    geo.setAttribute('aInner', (this.inner = at(3)));
-    geo.setAttribute('aFlap', (this.flap = at(1)));
-    this.flap.setUsage(THREE.DynamicDrawUsage);
-    const mat = patchMaterial(new THREE.MeshStandardMaterial({ roughness: 0.65, side: THREE.DoubleSide }), flapPatch);
-    mat.defines = { ...mat.defines, DN_FRESH: '' }; // never dry and pale (daynight.js)
-    this.mesh = new THREE.InstancedMesh(geo, mat, max);
-    this.mesh.name = 'LooseButterflies';
-    this.mesh.frustumCulled = false;
+    this.flock = new Flock('LooseButterflies', max, true);
+    this.mesh = this.flock.mesh;
     this.max = max;
     this.clear();
   }
 
   clear() {
     this.list = [];
-    this.mesh.count = 0;
+    this.flock.empty();
     this.mesh.visible = false;
   }
 
-  add({ colors, span, path, yaw = Math.PI, pitch = 0 }) {
-    const i = this.list.length;
-    if (i >= this.max) return -1;
-    colors[0].toArray(this.edge.array, i * 3);
-    colors[1].toArray(this.inner.array, i * 3);
-    this.edge.needsUpdate = this.inner.needsUpdate = true;
-    this.list.push({ path, span, yaw, pitch, roll: 0, t: -1, wait: 0, phase: rand(0, TAU), hz: rand(4.5, 7), p: path(0, new THREE.Vector3()), size: 1 });
-    this.mesh.count = this.list.length;
+  add({ species, span, path, yaw = Math.PI, pitch = 0 }) {
+    const slot = this.list.length < this.max && this.flock.slot(species);
+    if (!slot) return -1;
+    this.list.push({ slot, path, span, yaw, pitch, roll: 0, t: -1, wait: 0, phase: rand(0, TAU), hz: rand(4.5, 7), p: path(0, new THREE.Vector3()), size: 1 });
     this.mesh.visible = true;
-    return i;
+    return this.list.length - 1;
   }
 
   /** take off, after wait seconds */
@@ -682,8 +697,9 @@ export class LooseButterflies {
 
   update(dt) {
     if (!this.list.length) return;
-    this.list.forEach((b, i) => {
+    for (const b of this.list) {
       let flap = 0.06;
+      let bend = 0;
       if (b.t >= 0 && (b.wait -= dt) < 0) {
         b.t += dt;
         b.path(b.t, _p);
@@ -695,13 +711,12 @@ export class LooseButterflies {
         b.p.copy(_p);
         b.phase += dt * b.hz * TAU;
         flap = 0.42 + 0.88 * Math.sin(b.phase);
+        bend = -0.3 * Math.cos(b.phase);
       }
-      this.flap.array[i] = flap;
       _q.setFromEuler(_e.set(-b.pitch, b.yaw, b.roll, 'YXZ'));
       _m.compose(b.p, _q, _size.setScalar(b.span * b.size));
-      this.mesh.setMatrixAt(i, _m);
-    });
-    this.mesh.instanceMatrix.needsUpdate = true;
-    this.flap.needsUpdate = true;
+      this.flock.put(b.slot, _m, flap, bend);
+    }
+    this.flock.send();
   }
 }

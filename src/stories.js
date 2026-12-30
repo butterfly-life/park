@@ -1,22 +1,11 @@
 // The park's meaning (02_專案資料/docs/08_作品定義與蝴蝶故事.md): Taiwan went from catching butterflies to
-// protecting them. Each zone tells ONE verified butterfly story on a card that slides in when the character
-// walks near the zone's main facility, and a "next stop" pill leads round the zones in story order.
+// protecting them. The mission card shows this zone's butterfly mission, or the next one; near a zone it opens and tells
+// that zone's ONE verified butterfly story. A click on it opens and closes it. The way to the next stop: src/hud.js.
 // Facts here must stay within what docs/08 marks as checked; change the wording there first.
 
-export const TAKEAWAY = { zh: '保護植物，就是保護蝴蝶。', en: 'Protect the plant, protect the butterfly.' };
+import { butterfly } from './pics.js';
 
-// wing colours for the little butterfly drawing on each card: fore/hind wing, an accent patch, white dots
-const WINGS = {
-  crow: { fore: '#3b2f5c', hind: '#3b2f5c', accent: '#7d68c8', on: 'fore', dots: true },
-  paperKite: { fore: '#f7f4ea', hind: '#f7f4ea', vein: '#2a2622', dots: 'dark' },
-  lemon: { fore: '#f2d43a', hind: '#f6e27a' },
-  birdwing: { fore: '#1f1c1a', hind: '#f2c230', vein: '#1f1c1a' },
-  specimen: { fore: '#c8742d', hind: '#8a4a1f', accent: '#f0d9a8', on: 'fore' },
-  bluebottle: { fore: '#24323a', hind: '#24323a', accent: '#5fc3d6', on: 'both' },
-  maraho: { fore: '#1c1c1c', hind: '#1c1c1c', accent: '#f4f1e8', on: 'hind', red: true },
-  tiger: { fore: '#ee8f3c', hind: '#f2a850', vein: '#4a3b32', dots: true }, // 樺斑蝶: the entrance
-  paris: { fore: '#1f2a24', hind: '#1f2a24', accent: '#2fc0a8', on: 'hind' },
-};
+export const TAKEAWAY = { zh: '保護植物，就是保護蝴蝶。', en: 'Protect the plant, protect the butterfly.' };
 
 // zone key = the "zone" field of labels.json; the card shows when the character is within NEAR units of the
 // zone label's anchor (the main facility) and hides again past FAR
@@ -25,9 +14,9 @@ export const STORIES = [
     zone: 'Z7_Maolin',
     theme: ['遷徙與越冬', 'Migration'],
     next: '紫斑蝶過國道',
-    butterfly: ['紫斑蝶', 'Purple crow butterflies'],
+    butterfly: ['斯氏紫斑蝶', 'Double-branded crow'],
     wings: 'crow',
-    home: ['幼蟲吃', '羊角藤（斯氏紫斑蝶）'],
+    home: ['幼蟲吃', '羊角藤'],
     zh: '每年冬天，成千上萬的紫斑蝶飛到南台灣溫暖的山谷避冬。春天往北飛時要穿越國道 3 號，從 2007 年起，蝶量一多就封閉外側車道，路邊架起約 4 公尺高的防護網，引導牠們飛高、避開大車。',
     en: 'Every winter, huge numbers of purple crows shelter in the warm valleys of southern Taiwan. Since 2007, when they fly north across National Freeway 3 in spring, the outer lane is closed and a net about 4 metres high leads them up over the traffic.',
   },
@@ -36,7 +25,7 @@ export const STORIES = [
     theme: ['蓋一座蝴蝶花園', 'Making a butterfly garden'],
     next: '蝴蝶花園的祕密',
     butterfly: ['大白斑蝶', 'Paper kite'],
-    wings: 'paperKite',
+    wings: 'idea',
     home: ['幼蟲吃', '爬森藤'],
     zh: '毛毛蟲吃「食草」，蝴蝶喝「花蜜」。兩種植物都種，蝴蝶才會留下來，這就是蝴蝶花園的祕密。大白斑蝶的蛹，閃著金屬般的金色光澤。',
     en: 'Caterpillars eat host plants; butterflies drink nectar. Grow both, and butterflies stay. The paper kite’s pupa shines like metallic gold.',
@@ -56,7 +45,7 @@ export const STORIES = [
     theme: ['蝴蝶的一生', 'A butterfly’s life'],
     next: '蝴蝶的一生',
     butterfly: ['黃裳鳳蝶', 'Golden birdwing'],
-    wings: 'birdwing',
+    wings: 'troides',
     home: ['幼蟲吃', '馬兜鈴'],
     zh: '卵 → 毛毛蟲 → 蛹 → 蝴蝶。彩蝶柱上的鳥翼蝶來自國外；台灣自己的鳥翼蝶親戚是黃裳鳳蝶，幼蟲吃馬兜鈴，是受保護的保育類蝴蝶。',
     en: 'Egg → caterpillar → pupa → butterfly. The birdwings on the spinning column come from abroad; Taiwan’s own is the golden birdwing, a protected species whose caterpillars eat pipevine.',
@@ -65,9 +54,9 @@ export const STORIES = [
     zone: 'Z3_Musheng',
     theme: ['從捕蝶到護蝶', 'From catching to caring'],
     next: '從捕蝶到護蝶',
-    butterfly: ['標本牆上的蝴蝶', 'Butterfly specimens'],
-    wings: 'specimen',
-    home: ['館藏', '約一萬六千多種昆蟲標本'],
+    butterfly: ['埔里三線蝶', 'Taiwan sailer'],
+    wings: 'neptis',
+    home: ['幼蟲吃', '樟樹等樟科植物'],
     zh: '1960 到 1975 年，埔里是台灣蝴蝶加工的中心，每年超過 2,000 萬隻蝴蝶被送來做成標本和工藝品。木生館的主人一家從捕蝶起家，後來卻說：「蝴蝶可以不捕，但小孩的生態教育不可不重視。」',
     en: 'From 1960 to 1975, over 20 million butterflies a year were sent to Puli to be made into specimens and crafts. The family behind this museum began as butterfly catchers, and came to say: “We can stop catching butterflies, but never stop teaching children about nature.”',
   },
@@ -76,7 +65,7 @@ export const STORIES = [
     theme: ['森林與溪谷', 'Forest and valley'],
     next: '樟樹林的蝴蝶谷',
     butterfly: ['青帶鳳蝶', 'Common bluebottle'],
-    wings: 'bluebottle',
+    wings: 'sarpedon',
     home: ['幼蟲吃', '樟樹'],
     zh: '這裡有約 50 年前種下的台灣最大樟樹林，養活了吃樟樹葉的青帶鳳蝶。森林和溪谷裡調查到 148 種蝴蝶，難怪被叫作「蝴蝶谷」。',
     en: 'Taiwan’s largest camphor forest, planted about 50 years ago, feeds the common bluebottle, whose caterpillars eat camphor leaves. A survey here found 148 butterfly species: no wonder it is called Butterfly Valley.',
@@ -103,104 +92,111 @@ export const STORIES = [
   },
 ];
 
+/** the entrance: 墾丁, the home of the golden birdwing (docs/08, docs/09) */
+const ENTRANCE = {
+  zone: 'Z0_Entrance',
+  butterfly: ['黃裳鳳蝶', 'Golden birdwing'],
+  wings: 'troides',
+  home: ['幼蟲吃', '港口馬兜鈴'],
+  zh: '台灣最南端的墾丁，是黃裳鳳蝶和牠的食草「港口馬兜鈴」主要的天然家園。1989 年起牠受到保護，國家公園也幫牠把棲地種回來。',
+  en: 'Kenting, at the southern tip of Taiwan, is the main natural home of the golden birdwing and of the pipevine its caterpillars eat. Protected since 1989, it has had its habitat replanted by the national park.',
+};
+
 const NEAR = 15; // units (1 unit = 2 m)
 const FAR = 24;
+const SMALL = window.matchMedia('(max-width: 700px)');
+const DEG = 180 / Math.PI;
 
-/** a small flat butterfly in the card's watercolour palette (SVG markup) */
-export function butterflySVG(kind) {
-  const w = WINGS[kind] ?? WINGS.tiger;
-  const fore = 'M50 37 C57 12 85 2 95 13 C100 24 86 38 52 42 Z';
-  const hind = 'M51 42 C70 41 88 52 83 66 C77 77 61 72 51 49 Z';
-  const vein = w.vein ? ` stroke="${w.vein}" stroke-width="1.6"` : '';
-  let extra = '';
-  if (w.accent && (w.on === 'fore' || w.on === 'both')) extra += `<ellipse cx="74" cy="23" rx="10" ry="5" transform="rotate(-25 74 23)" fill="${w.accent}" opacity="0.9"/>`;
-  if (w.accent && (w.on === 'hind' || w.on === 'both')) extra += `<ellipse cx="69" cy="56" rx="9" ry="6" fill="${w.accent}" opacity="0.9"/>`;
-  if (w.red) extra += '<circle cx="76" cy="66" r="2.6" fill="#c8402c"/><circle cx="68" cy="68" r="2.2" fill="#c8402c"/>';
-  if (w.dots) {
-    const c = w.dots === 'dark' ? '#2a2622' : '#ffffff';
-    extra += `<circle cx="88" cy="14" r="2" fill="${c}"/><circle cx="84" cy="22" r="1.8" fill="${c}"/><circle cx="78" cy="62" r="2" fill="${c}"/>`;
-  }
-  const half = `<path d="${hind}" fill="${w.hind}"${vein}/><path d="${fore}" fill="${w.fore}"${vein}/>${extra}`;
-  return `<svg viewBox="0 0 100 80" aria-hidden="true"><g>${half}</g><g transform="translate(100 0) scale(-1 1)">${half}</g>
-    <ellipse cx="50" cy="44" rx="2.6" ry="13" fill="#3a2c24"/>
-    <path d="M49 32 C46 22 42 18 38 16 M51 32 C54 22 58 18 62 16" stroke="#3a2c24" stroke-width="1.4" fill="none"/></svg>`;
-}
-
-/** the story card + the "next stop" pill. zones: Labels.zones ({ zone, zh, x, z, spots }) */
 export class StoryGuide {
+  /** zones: Labels.zones ({ zone, zh, x, z, spots }) */
   constructor(zones) {
-    this.stops = [];
-    for (const s of STORIES) {
+    const at = (s) => {
       const z = zones.find((q) => q.zone === s.zone);
-      if (z) this.stops.push({ ...s, name: z.zh, x: z.x, z: z.z, spots: z.spots, color: z.color });
-    }
+      return z && { ...s, name: z.zh, x: z.x, z: z.z, spots: z.spots, color: z.color };
+    };
+    this.stops = STORIES.map(at).filter(Boolean);
+    this.homes = [at(ENTRANCE), ...this.stops].filter(Boolean); // with the entrance, which is no stop of the round
     this.seen = new Set();
-    this.open = null; // the stop whose card is showing
-    this.closed = null; // a stop whose card the visitor closed: stays shut until they walk away
+    this.open = null; // the story that is open
+    this.closed = null; // closed by the visitor: stays shut until they walk away
+    this.here = null; // the zone one is in
     this.enabled = false;
     this.fast = false; // speeding along on a bicycle: a card would only be in the way
-    this.calm = []; // [{ x, z, r }] places with something else to look at: no card opens there
+    this.calm = []; // [{ x, z, r }] places with something else to look at: nothing opens by itself there
+    this.missions = []; // guides.js: [{ key, zone, title, place, name, done, x, z }] in their order (setMissions)
 
-    this.card = document.getElementById('story');
-    this.guide = document.getElementById('guide');
-    this.card.querySelector('.close').addEventListener('click', () => {
-      this.closed = this.open;
-      this.hide();
+    this.card = document.getElementById('task');
+    const $ = (q) => this.card.querySelector(q);
+    this.bar = $('.bar');
+    this.bar.addEventListener('click', () => {
+      this.bar.blur();
+      if (this.finale) return this.onComplete?.();
+      if (this.open) this.shut();
+      else if (this.target) this.show(this.homes.find((s) => s.zone === this.target.zone));
     });
-    this.timer = 0;
-    // the ending (src/ending.js): onComplete runs once, a moment after the last card closes, and again
-    // whenever the visitor clicks the "all seen" pill
-    this.onComplete = null;
-    this.onShow = null; // a card slid in (src/sound.js rings a chime)
-    this.completed = false;
-    this.doneWait = 0;
-    this.playTitle = () => null; // the zone's hands-on scene (setPlay)
-    this.status = () => null; // how the zone is now: { text, done } (src/world.js)
-    this.tryIt = this.card.querySelector('.try');
-    this.guide.addEventListener('click', () => {
-      if (this.guide.classList.contains('done')) this.onComplete?.();
+    $('.close').addEventListener('click', () => this.shut());
+    $('.lang').addEventListener('click', (e) => {
+      e.currentTarget.blur();
+      e.currentTarget.textContent = this.card.classList.toggle('english') ? '中' : 'EN';
     });
-  }
-
-  /** title(zone): the name of its hands-on scene or nothing; start(zone) begins it */
-  setPlay(title, start) {
-    this.playTitle = title;
+    this.tryIt = $('.try');
     this.tryIt.addEventListener('click', () => {
       const s = this.open;
       if (!s) return;
-      this.closed = s; // the card has been read: it stays shut when the camera comes back
-      this.hide();
-      start(s.zone);
+      this.tryIt.blur();
+      this.shut();
+      this.start?.(s.zone, s === this.here);
     });
+    this.timer = 0;
+    // the ending (src/ending.js): onComplete runs once, a moment after the last story closes, and again whenever the
+    // visitor clicks the card when all is done
+    this.onComplete = null;
+    this.onShow = null; // the card opened (src/sound.js rings a chime)
+    this.completed = false;
+    this.doneWait = 0;
+    this.status = () => null; // how the zone is now: { text, done } (src/world.js)
+  }
+
+  /** missions: see above; start(zone, here): talk to its guide, or go there first */
+  setMissions(missions, start) {
+    this.missions = missions;
+    this.start = start;
+  }
+
+  begin() {
+    this.enabled = true;
+    this.card.classList.add('on');
   }
 
   show(s) {
+    if (!s) return;
     this.open = s;
-    this.seen.add(s.zone);
     const c = this.card;
-    c.style.setProperty('--zone', s.color || '#e17945');
-    c.querySelector('.name').textContent = s.name;
-    c.querySelector('.theme').textContent = `${s.theme[0]}　${s.theme[1]}`;
-    c.querySelector('.pic').innerHTML = butterflySVG(s.wings);
-    c.querySelector('.bf').innerHTML = `${s.butterfly[0]}<small>${s.butterfly[1]}</small>`;
-    c.querySelector('.home').innerHTML = `<b>${s.home[0]}</b>${s.home[1]}`;
+    const $ = (q) => c.querySelector(q);
+    $('.bf').innerHTML = `${s.butterfly[0]}<small>${s.butterfly[1]}</small>`;
+    $('.home').innerHTML = `<b>${s.home[0]}</b>${s.home[1]}`;
     const now = this.status(s.zone);
-    const line = c.querySelector('.now');
-    line.textContent = now?.text ?? '';
-    line.classList.toggle('done', Boolean(now?.done));
-    c.querySelector('.zh').textContent = s.zh;
-    c.querySelector('.en').textContent = s.en;
-    const title = this.playTitle(s.zone);
-    this.tryIt.style.display = title ? '' : 'none';
-    this.tryIt.innerHTML = `<b>任務</b>${title}`;
-    c.querySelector('.count').textContent = `已認識 ${this.seen.size} / ${this.stops.length} 個蝴蝶的家`;
-    c.classList.add('on');
+    $('.now').textContent = now?.text ?? '';
+    $('.now').classList.toggle('done', Boolean(now?.done));
+    $('.more .zh').textContent = s.zh;
+    $('.more .en').textContent = s.en;
+    c.classList.add('open');
+    this.bar.setAttribute('aria-expanded', 'true');
+    this.write();
     this.onShow?.(s);
+  }
+
+  /** closed by the visitor */
+  shut() {
+    this.closed = this.open;
+    this.hide();
   }
 
   hide() {
     this.open = null;
-    this.card.classList.remove('on');
+    this.card.classList.remove('open');
+    this.bar.setAttribute('aria-expanded', 'false');
+    this.write();
   }
 
   /** the first stop in story order not yet visited */
@@ -208,49 +204,80 @@ export class StoryGuide {
     return this.stops.find((s) => !this.seen.has(s.zone)) || null;
   }
 
+  /** the mission the card is about: this zone's while there is something to do or to read here, else the next one */
+  get target() {
+    const next = this.next ?? this.missions.find((m) => !m.done); // (hud.js: the next stop of the round)
+    const here = this.here && this.missions.find((m) => m.zone === this.here.zone);
+    if (this.open) return this.missions.find((m) => m.zone === this.open.zone) ?? next;
+    return here && !here.done ? here : next ?? here;
+  }
+
+  /** the words of the card's upper part */
+  write(pos = this.pos, yaw = this.yaw) {
+    if (!pos) return;
+    const m = this.target;
+    if (!m) return;
+    this.finale = !this.open && this.missions.every((q) => q.done);
+    const s = this.homes.find((q) => q.zone === m.zone);
+    const here = this.here?.zone === m.zone;
+    const kick = this.finale ? '九個章都蓋滿了' : m.done ? '完成了' : here ? '這裡的任務' : '下一個任務';
+    const title = this.finale ? '你也是守護蝴蝶的人' : m.title;
+    let where = '';
+    if (this.finale) where = '看結尾';
+    else if (here ? !m.done : SMALL.matches) {
+      const dx = m.x - pos.x;
+      const dz = m.z - pos.z;
+      const d = Math.hypot(dx, dz) * 2;
+      // the arrow: which way the guide is from where the camera looks (up = straight ahead); on a phone also the next stop
+      where = `<i class="arrow" style="transform:rotate(${(-DEG * (Math.atan2(dx, dz) - yaw)).toFixed(0)}deg)">↑</i>${here ? `去找${m.name}` : (s?.name ?? m.place)}・${Math.round(d)} 公尺`;
+    } else where = s?.name ?? m.place;
+    const key = `${m.key}${kick}${title}`;
+    if (key !== this.key) {
+      this.key = key;
+      this.card.querySelector('.pic').innerHTML = butterfly(s?.wings ?? 'troides');
+      const k = this.card.querySelector('.kick');
+      k.textContent = kick;
+      k.classList.toggle('calm', Boolean(m.done));
+      this.card.querySelector('.title').textContent = title;
+    }
+    if (where !== this.whereHtml) this.card.querySelector('.where').innerHTML = this.whereHtml = where;
+    if (this.open) {
+      const words = here ? (m.done ? `再找${m.name}聊聊` : `找${m.name}接任務`) : '帶我去';
+      if (words !== this.tryIt.textContent) this.tryIt.textContent = words;
+    }
+  }
+
   /** pos: the character (three.js coords); yaw: the camera's heading */
   update(dt, pos, yaw) {
     if (!this.enabled) return;
-    // nearest stop: open its card, close it again further out
+    this.pos = pos;
+    this.yaw = yaw;
+    // the nearest zone: its story opens by itself the first time
     let near = null;
     let nd = Infinity;
-    for (const s of this.stops) {
+    for (const s of this.homes) {
       const d = Math.min(...s.spots.map((q) => Math.hypot(q[0] - pos.x, q[1] - pos.z)));
       if (d < nd) (nd = d), (near = s);
     }
-    if (this.closed && (near !== this.closed || nd > FAR)) this.closed = null;
-    if (this.fast || this.calm.some((c) => Math.hypot(c.x - pos.x, c.z - pos.z) < c.r)) nd = Infinity;
-    if (this.open && (near !== this.open || nd > FAR)) this.hide();
-    if (!this.open && near && nd < NEAR && near !== this.closed) this.show(near);
-    if (!this.completed && !this.open && this.seen.size === this.stops.length) {
+    const was = this.here;
+    this.here = nd < NEAR || (near === was && nd < FAR) ? near : null;
+    if (this.closed && this.closed !== this.here) this.closed = null;
+    if (this.open && was && was !== this.here && this.open === was) this.hide();
+    const quiet = this.fast || this.calm.some((c) => Math.hypot(c.x - pos.x, c.z - pos.z) < c.r);
+    if (this.here && !this.open && !quiet && nd < NEAR && !this.seen.has(this.here.zone)) {
+      this.seen.add(this.here.zone);
+      if (this.here !== this.closed && !SMALL.matches && this.here.zone !== ENTRANCE.zone) this.show(this.here);
+    }
+    if (!this.completed && !this.open && (this.stops.every((s) => this.seen.has(s.zone)) || (this.missions.length && this.missions.every((q) => q.done)))) {
       this.doneWait += dt;
       if (this.doneWait > 1.2) {
         this.completed = true;
         this.onComplete?.();
       }
     }
-
     this.timer -= dt;
     if (this.timer > 0) return;
     this.timer = 0.1;
-    const next = this.nextStop();
-    const g = this.guide;
-    if (!next) {
-      if (!g.classList.contains('done')) {
-        g.classList.add('done');
-        g.innerHTML = `<span class="label">${this.stops.length} 個蝴蝶的家都認識了！</span><span class="hint">${TAKEAWAY.zh}</span><span class="again">看結尾 ▸</span>`;
-      }
-      return;
-    }
-    const dx = next.x - pos.x;
-    const dz = next.z - pos.z;
-    // arrow: the stop's direction relative to where the camera looks (up = straight ahead)
-    const ang = Math.atan2(dx, dz) - yaw;
-    const m = Math.round(Math.hypot(dx, dz) * 2);
-    const deg = -THREE_DEG * ang;
-    g.innerHTML = `<span class="arrow" style="transform:rotate(${deg.toFixed(0)}deg)">↑</span>
-      <span class="label">下一站：<b>${next.name}</b></span><span class="hint">${next.next}・${m} 公尺</span>`;
+    this.write(pos, yaw);
   }
 }
-
-const THREE_DEG = 180 / Math.PI;

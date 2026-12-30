@@ -176,22 +176,21 @@ export class World {
     const F = this.flock;
     F.clear();
     const { entrance: e, musheng: m } = this.play.data;
-    const K = this.play.kinds;
     if (m && !this.done.has('musheng') && hide !== 'musheng') {
       for (const [x, y, z, kind] of m.cells) {
         const p = V([x, y, z]);
-        F.add({ colors: K(kind), span: 0.38, path: (t, out) => out.copy(p), pitch: THREE.MathUtils.degToRad(m.tilt) });
+        F.add({ species: kind, span: 0.38, path: (t, out) => out.copy(p), pitch: THREE.MathUtils.degToRad(m.tilt) });
       }
     }
     if (e && this.done.has('entrance') && hide !== 'entrance') {
-      const kind = { jiannan: 'paris', lalashan: 'maraho', musheng: 'monarch', chiayi: 'troides', meinong: 'lemon', jinshi: 'idea', maolin: 'crow', fuyuan: 'sarpedon' };
+      const kind = { jiannan: 'paris', lalashan: 'maraho', musheng: 'neptis', chiayi: 'troides', meinong: 'lemon', jinshi: 'idea', maolin: 'crow', fuyuan: 'sarpedon' };
       e.homes.forEach(([x, y, z, key], i) => {
         const p = V([x, y, z]);
         const path = (t, out) => {
           const a = i * 1.9 + t * (0.7 + 0.06 * i) * (i % 2 ? 1 : -1);
           return out.set(p.x + Math.cos(a) * 0.75, p.y + 0.9 + 0.3 * Math.sin(t * 0.9 + i), p.z + Math.sin(a) * 0.75);
         };
-        F.go(F.add({ colors: K(kind[key]), span: 0.7, path }));
+        F.go(F.add({ species: kind[key], span: 0.7, path }));
       });
     }
   }

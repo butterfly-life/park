@@ -15,6 +15,8 @@ export class Ships {
     this.z = data.z;
     this.speed = data.speed;
     this.time = 0;
+    this.gone = 0; // how far all of them have come along the line
+    this.pace = null; // another speed than theirs: the visitor is on the ferry (rides.js)
     this.group = new THREE.Group();
     const foam = wakeTexture();
     this.list = [];
@@ -43,11 +45,33 @@ export class Ships {
     return out.set(ax + (bx - ax) * k, 0, -(ay + (by - ay) * k));
   }
 
+  /** the point of the line nearest to (x, z), as a length along it */
+  nearest(x, z) {
+    let best = 0;
+    let bd = Infinity;
+    for (let s = 0; s < this.len; s += 0.5) {
+      this.at(s, _a);
+      const d = (_a.x - x) ** 2 + (_a.z - z) ** 2;
+      if (d < bd) (bd = d), (best = s);
+    }
+    return best;
+  }
+
+  where(b) {
+    return (b.s + this.gone) % this.len;
+  }
+
+  /** all of them this much farther on (they keep their distances) */
+  shift(d) {
+    this.gone += d;
+  }
+
   update(dt) {
     this.time += dt;
+    this.gone += (this.pace ?? this.speed) * dt;
     const t = this.time;
     for (const b of this.list) {
-      const s = b.s + t * this.speed;
+      const s = b.s + this.gone;
       this.at(s + b.L * 0.35, _a);
       this.at(s - b.L * 0.35, _b);
       this.at(s + b.L * 1.2 + 4, _c);

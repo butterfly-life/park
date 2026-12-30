@@ -254,8 +254,8 @@ export class Lanterns {
       daynight.go('night');
       toast('天快黑了，等一下就能放<b>天燈</b>和<b>煙火</b>', 5);
     };
-    interact.add({ p: this.stand.clone().setY(this.stand.y + 1.15), near: 2.6, html: () => (dark() ? '<b>放天燈</b>寫下願望<kbd>E</kbd>' : '<b>天燈</b>晚上才能放・等天黑<kbd>E</kbd>'), act: () => (dark() ? this.openPanel() : wait()) });
-    interact.add({ p: this.push.clone().setY(this.push.y + 0.55), near: 2.2, first: 0.8, html: () => (dark() ? '<b>放煙火</b>按下紅色按鈕<kbd>E</kbd>' : '<b>煙火</b>晚上才能放・等天黑<kbd>E</kbd>'), act: () => (dark() ? this.startShow() : wait()) });
+    interact.add({ p: this.stand.clone().setY(this.stand.y + 1.15), near: 2.6, html: () => (dark() ? '<b>放天燈</b>寫下願望' : '<b>天燈</b>晚上才能放・等天黑'), act: () => (dark() ? this.openPanel() : wait()) });
+    interact.add({ p: this.push.clone().setY(this.push.y + 0.55), near: 2.2, first: 0.8, html: () => (dark() ? '<b>放煙火</b>按下紅色按鈕' : '<b>煙火</b>晚上才能放・等天黑'), act: () => (dark() ? this.startShow() : wait()) });
     this.panel();
   }
 

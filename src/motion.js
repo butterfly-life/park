@@ -16,7 +16,11 @@ export class Motion {
     this.time = 0;
     this.spinners = [];
     const wheel = get('Z1_Miramar_Wheel_Rotor');
-    if (wheel) this.spinners.push({ o: wheel, w: WHEEL, q: wheel.quaternion.clone() });
+    // the Ferris wheel counts its own turn: with a visitor in its cabin (rides.js) it goes slower, from the bottom up
+    this.wheel = wheel && { o: wheel, q: wheel.quaternion.clone() };
+    this.wheelTurn = 0;
+    this.wheelPace = null;
+    this.cabin = null; // { o, hub, z, r }: the one that is ridden in (rides.js)
     for (let i = 1, o; (o = get(`Z3_Turbine_Rotor_${i}`)); i++) this.spinners.push({ o, w: TURBINE * (1 - 0.07 * (i % 3)), q: o.quaternion.clone() });
     this.spin = new THREE.Quaternion();
     this.axis = new THREE.Vector3(0, 0, -1); // Blender's local y: the way the rotors face
@@ -53,8 +57,15 @@ export class Motion {
       if (!near(s.o.position)) continue;
       s.o.quaternion.copy(s.q).multiply(this.spin.setFromAxisAngle(this.axis, (t * s.w) % (Math.PI * 2)));
     }
+    if (this.wheel && (this.wheelPace !== null || near(this.wheel.o.position))) {
+      const { o, q } = this.wheel;
+      const a = (this.wheelTurn += dt * (this.wheelPace ?? WHEEL));
+      o.quaternion.copy(q).multiply(this.spin.setFromAxisAngle(this.axis, a % (Math.PI * 2)));
+      const c = this.cabin;
+      if (c) c.o.position.set(c.hub.x - Math.sin(a) * c.r, c.hub.y - Math.cos(a) * c.r, c.z);
+    }
     for (const f of this.floaters) {
-      if (!near(f.p)) continue;
+      if (f.held || !near(f.p)) continue; // held: somebody is on board
       if (f.kind === 'balloon') {
         f.o.position.set(f.p.x + Math.sin(t * 0.13 + f.seed) * 0.5, f.p.y + Math.sin(t * 0.32 + f.seed) * 0.35, f.p.z + Math.cos(t * 0.11 + f.seed) * 0.5);
       } else {

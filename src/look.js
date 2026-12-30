@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { computeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { cloudShade } from './clouds.js';
-import { WATERCOLOR } from './watercolor.js';
 import { isWindow, windowLight } from './daynight.js';
 
 // How the island from Blender is dressed for the web (style: Kode Clubs / Coastal World, see README):
@@ -24,7 +23,7 @@ export const nameOf = (o) => (o.parent && o.parent.type === 'Group' && o.parent.
 // The Blender palette is pastel (it was chosen to sit under a watercolour wash); the Kode / Coastal World
 // look wants livelier colours, so every colour is pushed a little: more saturated, a touch deeper.
 // The watercolour look keeps the Blender colours as they are.
-export const GRADE = WATERCOLOR ? { saturation: 1, lightness: 1 } : { saturation: 1.22, lightness: 0.97 };
+export const GRADE = { saturation: 1, lightness: 1 };
 const hsl = {};
 export function grade(color) {
   color.getHSL(hsl);

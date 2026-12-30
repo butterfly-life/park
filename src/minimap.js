@@ -1,21 +1,26 @@
-// Minimap: the whole Taiwan-shaped island in a corner, so visitors always see where they are on the
-// island and which butterfly homes they have met. The picture is Blender's straight-down render of the
-// island (02_專案資料/taiwan_scripts/export_minimap.py -> public/data/minimap.jpg, map.jpg + minimap.json).
-// Dots: the 8 story stops (filled = seen, ring = not yet, pulsing = the "next stop"); the orange arrow is
-// the character, pointing where the camera looks.
-// Click it or press M for the big map (2026-12-27: a real one): the wheel, two fingers or ＋ － zoom in, dragging moves
-// it, and a click on any place, on the map or in the list beside it, takes the visitor there (travel.js).
+// Minimap: the whole Taiwan-shaped island in a corner, so visitors always see where they are. The picture is Blender's
+// straight-down render of the island (02_專案資料/taiwan_scripts/export_minimap.py -> public/data/minimap.jpg, map.jpg +
+// minimap.json). The nine homes with a mission are dots: full when the stamp is there, a ring when not yet, one pulsing:
+// the mission on the card. The orange arrow is the character, pointing where the camera looks.
+// A click opens the big map: the wheel, two fingers or ＋ － zoom in, dragging moves it, and a click on any place, on the
+// map or in the list beside it, takes the visitor there (travel.js). There the homes show their own butterflies.
+
+import { butterfly, picture } from './pics.js';
 
 const BASE = import.meta.env.BASE_URL;
 const SMALL_DOT = 4.5; // px (CSS) on the small map
-const BIG_DOT = 9;
+const BIG_DOT = 15;
 const MOST = 6; // the closest zoom
 const TOUCH = 17; // px round a dot that still count as the dot
-const FONT = '"Microsoft JhengHei", "PingFang TC", sans-serif';
+const FONT = '"Cyrene", "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif';
+const CLEAR = '"Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif'; // the small English
+const TEAL = '#3e9c8f';
+const TITLE = '#1f4f42';
+const MARKS = { night: '燈', bike: '車', team: '蝶', clock: '時', boat: '船', balloon: '球', wheel: '輪', sight: '景' };
 
 export class Minimap {
-  /** stories: the StoryGuide (its stops, seen set, nextStop); places: where one can go, [{ name, x, z, kind ('stop', 'zone',
-   *  'team', 'bike'), color, zone, done() }]; go(place) takes the visitor there */
+  /** stories: the StoryGuide (its target: the mission on the card); places: where one can go, [{ name, x, z, kind ('stop':
+   *  a home with a mission, else a key of MARKS), wings, zone, done() }]; go(place) takes the visitor there */
   constructor(stories, places, go) {
     this.stories = stories;
     this.places = places;
@@ -49,9 +54,10 @@ export class Minimap {
       .catch(() => {}); // no picture: no minimap
 
     this.el.addEventListener('click', () => !this.big && this.toggle());
+    this.pics = {};
+    for (const p of places) if (p.kind === 'stop') this.pics[p.wings] ??= Object.assign(new Image(), { src: picture(p.wings) });
     this.el.querySelector('.close').addEventListener('click', (e) => (e.stopPropagation(), this.toggle()));
     window.addEventListener('keydown', (e) => {
-      if (e.code === 'KeyM' && !e.repeat) this.toggle();
       if (e.code === 'Escape' && this.big) this.toggle();
     });
     const by = (cls, fn) => this.el.querySelector(cls).addEventListener('click', (e) => (e.stopPropagation(), fn()));
@@ -65,7 +71,7 @@ export class Minimap {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = p.kind;
-      b.style.setProperty('--zone', p.color);
+      b.hidden = p.kind === 'bike'; // four of them: on the map itself, closer up
       b.addEventListener('click', (e) => (e.stopPropagation(), this.jump(p)));
       b.addEventListener('pointerenter', () => (this.hover = p));
       b.addEventListener('pointerleave', () => (this.hover = null));
@@ -97,13 +103,11 @@ export class Minimap {
   /** the words of the list: what is where, and what is done there */
   list() {
     this.places.forEach((p, i) => {
-      const n = this.stories.stops.findIndex((s) => s.zone === p.zone);
-      const mark = p.kind === 'stop' ? (p.done?.() ? '✓' : String(n + 1)) : { zone: '●', team: '★', bike: '車', night: '燈' }[p.kind];
-      this.rows[i].innerHTML = `<i>${mark}</i>${p.name}`;
+      const name = `<span>${p.name}${p.en ? `<small>${p.en}</small>` : ''}</span>`;
+      this.rows[i].innerHTML = p.kind === 'stop' ? `<i>${butterfly(p.wings)}</i>${name}${p.done?.() ? '<em>✓</em>' : ''}` : `<i class="dot">${MARKS[p.kind]}</i>${name}`;
       this.rows[i].classList.toggle('done', Boolean(p.done?.()));
     });
-    const st = this.stories;
-    this.legend.innerHTML = `<b>點一下，直接過去</b><span>已認識 ${st.seen.size} / ${st.stops.length} 個蝴蝶的家</span>`;
+    this.legend.innerHTML = '<b>想去哪裡？</b><span>點一下，直接過去</span>';
   }
 
   jump(p) {
@@ -273,7 +277,7 @@ export class Minimap {
 
   pulse(g, x, y, r, wide) {
     const k = (this.t * 0.9) % 1;
-    g.strokeStyle = `rgba(225, 121, 69, ${1 - k})`;
+    g.strokeStyle = `rgba(217, 119, 47, ${1 - k})`;
     g.lineWidth = wide;
     g.beginPath();
     g.arc(x, y, r + 2 + k * r * 1.6, 0, Math.PI * 2);
@@ -281,20 +285,21 @@ export class Minimap {
   }
 
   drawStops(g) {
-    const st = this.stories;
-    const next = st.nextStop();
-    for (const s of st.stops) {
-      const [x, y] = this.toMap(s.x, s.z);
-      const seen = st.seen.has(s.zone);
-      if (s === next) this.pulse(g, x, y, SMALL_DOT, 2);
-      dot(g, x, y, SMALL_DOT, seen ? s.color || '#e17945' : '#fffaf0', seen ? '#fffaf0' : s.color || '#e17945', 1.8);
+    const next = this.stories.target;
+    for (const p of this.places) {
+      if (p.kind !== 'stop') continue;
+      const [x, y] = this.toMap(p.x, p.z);
+      if (next && !next.done && p.zone === next.zone) this.pulse(g, x, y, SMALL_DOT, 2);
+      const done = p.done?.();
+      dot(g, x, y, SMALL_DOT, done ? TEAL : '#fff', done ? '#fff' : TEAL, 1.8);
     }
   }
 
   drawPlaces(g, w) {
-    const st = this.stories;
-    const next = st.nextStop();
-    const grow = Math.min(1.35, 1 + (this.view.k - 1) * 0.12);
+    const next = this.stories.target;
+    const small = w < 300 ? 0.72 : 1;
+    const grow = Math.min(1.35, 1 + (this.view.k - 1) * 0.12) * small;
+    const names = [];
     // the quiet ones first, so a butterfly home is never covered
     for (const p of [...this.places].sort((a, b) => (a.kind === 'stop') - (b.kind === 'stop'))) {
       const on = p === this.hover;
@@ -302,21 +307,38 @@ export class Minimap {
       if (x < -60 || y < -30 || x > w + 60) continue;
       const stop = p.kind === 'stop';
       if (p.kind === 'bike' && this.view.k < 1.5 && !on) continue;
-      const r = (stop ? BIG_DOT : p.kind === 'zone' ? 7 : 8) * grow * (on ? 1.3 : 1);
-      if (stop && next && p.zone === next.zone) this.pulse(g, x, y, r, 3);
-      const seen = stop && st.seen.has(p.zone);
-      dot(g, x, y, r, stop && !seen ? '#fffaf0' : p.color, stop && !seen ? p.color : '#fffaf0', 3);
-      g.fillStyle = stop && !seen ? p.color : '#fff';
-      g.font = `700 ${(p.kind === 'zone' ? 9 : 11) * grow}px ${FONT}`;
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      const n = stop ? st.stops.findIndex((s) => s.zone === p.zone) + 1 : 0;
-      g.fillText(stop ? (seen ? '✓' : String(n)) : { zone: '', team: '★', bike: '車', night: '燈' }[p.kind], x, y + 0.5);
-      // west-coast stops (金獅湖, 黃蝶翠谷, 嘉大) write their names out over the sea, on the left,
-      // so 金獅湖's name does not run over 紫蝶幽谷 next door
-      g.font = `700 ${(stop || on ? 14 : 12) * (w < 300 ? 0.88 : 1)}px ${FONT}`;
+      const r = (stop ? BIG_DOT : 8) * grow * (on ? 1.2 : 1);
+      if (stop) {
+        if (next && !next.done && p.zone === next.zone) this.pulse(g, x, y, r, 3);
+        dot(g, x, y, r, '#fff', TEAL, 2.5);
+        const pic = this.pics[p.wings];
+        if (pic.complete && pic.naturalWidth) {
+          const s = (r * 1.7) / Math.max(pic.naturalWidth, pic.naturalHeight);
+          g.drawImage(pic, x - (pic.naturalWidth * s) / 2, y - (pic.naturalHeight * s) / 2, pic.naturalWidth * s, pic.naturalHeight * s);
+        }
+        if (p.done?.()) {
+          dot(g, x + r * 0.75, y - r * 0.75, 6.5 * grow, TEAL, '#fff', 1.5);
+          g.fillStyle = '#fff';
+          g.font = `600 ${9 * grow}px ${FONT}`;
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          g.fillText('✓', x + r * 0.75, y - r * 0.75 + 0.5);
+        }
+      } else {
+        dot(g, x, y, r, TEAL, '#fff', 2);
+        g.fillStyle = '#fff';
+        g.font = `500 ${10 * grow}px ${FONT}`;
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(MARKS[p.kind], x, y + 0.5);
+      }
+      if (stop || on || this.view.k > 1.6) names.push([p, x, y, r, on, stop]);
+    }
+    // names of the homes; the other places say theirs under the pointer or closer up
+    for (const [p, x, y, r, on, stop] of names) {
+      // the west coast's names stand over the sea, on the left, so 金獅湖's does not run over 紫蝶幽谷 next door
       const west = p.x < this.bounds[0] + (this.bounds[2] - this.bounds[0]) * 0.33 || p.kind === 'team';
-      side(g, on ? `${p.name} ▸` : p.name, x, y, r + 5, west, w, on ? '#c2501c' : stop ? '#3a2c24' : 'rgba(70, 55, 45, 0.85)');
+      side(g, p.name, p.en, (stop || on ? 14 : 12) * (small < 1 ? 0.88 : 1), x, y, r + 6, west, w, on ? '#0c8f7a' : TITLE);
     }
   }
 }
@@ -331,30 +353,44 @@ function dot(g, x, y, r, fill, edge, wide) {
   g.stroke();
 }
 
-/** a name beside its dot, gap px away: on the left when asked, or whenever the right side runs off the
- * map's edge (and back to the right if the left would too) */
-function side(g, text, x, y, gap, left, w, color) {
-  const tw = g.measureText(text).width;
+/** a name beside its dot, gap px away, the English small under it: on the left when asked, or whenever the right side runs
+ * off the map's edge (and back to the right if the left would too) */
+function side(g, zh, en, size, x, y, gap, left, w, color) {
+  const big = `500 ${size}px ${FONT}`;
+  const low = `400 ${(size * 0.74).toFixed(1)}px ${CLEAR}`;
+  g.font = big;
+  let tw = g.measureText(zh).width;
+  g.font = low;
+  if (en) tw = Math.max(tw, g.measureText(en).width);
+  const say = (px, py) => {
+    g.font = big;
+    label(g, zh, px, en ? py - size * 0.42 : py, color);
+    if (!en) return;
+    g.font = low;
+    label(g, en, px, py + size * 0.58, color, 0.85);
+  };
   if (left && x - gap - tw < 2) {
     // no room on the left either (a narrow screen): centre it under the dot
     g.textAlign = 'center';
-    label(g, text, Math.min(Math.max(x, tw / 2 + 2), w - tw / 2 - 2), y + gap + 6, color);
+    say(Math.min(Math.max(x, tw / 2 + 2), w - tw / 2 - 2), y + gap + size * 0.85);
     g.textAlign = 'left';
     return;
   }
   if (!left && x + gap + tw > w - 2) left = true;
   g.textAlign = left ? 'right' : 'left';
-  label(g, text, left ? x - gap : x + gap, y, color);
+  say(left ? x - gap : x + gap, y);
   g.textAlign = 'left';
 }
 
-/** text with a soft paper-coloured halo, so it reads over the forest */
-function label(g, text, x, y, color) {
+/** text with a soft white halo, so it reads over the forest */
+function label(g, text, x, y, color, clear = 1) {
   g.textBaseline = 'middle';
   g.lineJoin = 'round';
-  g.lineWidth = 4;
-  g.strokeStyle = 'rgba(255, 250, 240, 0.9)';
+  g.lineWidth = 3.4;
+  g.strokeStyle = 'rgba(255, 255, 255, 0.88)';
   g.strokeText(text, x, y);
+  g.globalAlpha = clear;
   g.fillStyle = color;
   g.fillText(text, x, y);
+  g.globalAlpha = 1;
 }

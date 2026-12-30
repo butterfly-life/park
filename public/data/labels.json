@@ -85,15 +85,7 @@
     42
    ],
    "priority": 4,
-   "note": "設施：單車站、大喇叭"
-  },
-  "social": {
-   "show": [
-    0,
-    15
-   ],
-   "priority": 5,
-   "note": "團隊小山丘上的社群雕像，走上小山丘才出現"
+   "note": "設施：單車站、大喇叭、大時鐘、碼頭、熱氣球"
   },
   "gate": {
    "show": [
@@ -163,11 +155,11 @@
    "blender": [
     -21.19,
     -116.95,
-    12.01
+    11.95
    ],
    "three": [
     -21.19,
-    12.01,
+    11.95,
     116.95
    ],
    "show": [
@@ -175,7 +167,8 @@
     9999
    ],
    "priority": 1,
-   "color": "#E17945"
+   "color": "#E17945",
+   "butterfly": "黃裳鳳蝶"
   },
   {
    "id": "z1",
@@ -249,7 +242,8 @@
     9999
    ],
    "priority": 1,
-   "color": "#7CBF3B"
+   "color": "#7CBF3B",
+   "butterfly": "埔里三線蝶"
   },
   {
    "id": "z4",
@@ -273,7 +267,8 @@
     9999
    ],
    "priority": 1,
-   "color": "#2FA4B9"
+   "color": "#2FA4B9",
+   "butterfly": "黃裳鳳蝶"
   },
   {
    "id": "z5",
@@ -285,11 +280,11 @@
    "blender": [
     -43.0,
     -40.08,
-    6.74
+    6.68
    ],
    "three": [
     -43.0,
-    6.74,
+    6.68,
     40.08
    ],
    "show": [
@@ -322,7 +317,8 @@
     9999
    ],
    "priority": 1,
-   "color": "#E59BC4"
+   "color": "#E59BC4",
+   "butterfly": "大白斑蝶"
   },
   {
    "id": "z7",
@@ -347,7 +343,7 @@
    ],
    "priority": 1,
    "color": "#7B5CC9",
-   "butterfly": "紫斑蝶"
+   "butterfly": "斯氏紫斑蝶"
   },
   {
    "id": "z8",
@@ -432,11 +428,11 @@
    "blender": [
     -21.19,
     -116.95,
-    10.21
+    10.15
    ],
    "three": [
     -21.19,
-    10.21,
+    10.15,
     116.95
    ],
    "show": [
@@ -456,11 +452,11 @@
    "blender": [
     -23.28,
     -124.56,
-    4.34
+    4.37
    ],
    "three": [
     -23.28,
-    4.34,
+    4.37,
     124.56
    ],
    "show": [
@@ -543,21 +539,21 @@
    "color": null
   },
   {
-   "id": "z1_queen",
+   "id": "z1_cape",
    "kind": "landmark",
    "zone": "Z1_Jiannan",
-   "zh": "野柳女王頭",
-   "en": "Queen's Head",
-   "anchor": "Z1_Queens_Head",
+   "zh": "富貴角",
+   "en": "Cape Fugui",
+   "anchor": "Z1_Fuguijiao_Lighthouse",
    "blender": [
-    45.31,
-    121.3,
-    2.31
+    35.95,
+    124.75,
+    9.1
    ],
    "three": [
-    45.31,
-    2.31,
-    -121.3
+    35.95,
+    9.1,
+    -124.75
    ],
    "show": [
     0,
@@ -936,11 +932,11 @@
    "blender": [
     -39.35,
     -7.98,
-    3.57
+    3.48
    ],
    "three": [
     -39.35,
-    3.57,
+    3.48,
     7.98
    ],
    "show": [
@@ -1008,11 +1004,11 @@
    "blender": [
     -43.0,
     -40.08,
-    4.94
+    4.88
    ],
    "three": [
     -43.0,
-    4.94,
+    4.88,
     40.08
    ],
    "show": [
@@ -1104,11 +1100,11 @@
    "blender": [
     -22.15,
     -67.6,
-    4.83
+    4.87
    ],
    "three": [
     -22.15,
-    4.83,
+    4.87,
     67.6
    ],
    "show": [
@@ -1319,13 +1315,13 @@
    "anchor": "Z0_Play_Butterfly_3",
    "blender": [
     -24.5,
-    -100.36,
-    1.54
+    -100.38,
+    1.53
    ],
    "three": [
     -24.5,
-    1.54,
-    100.36
+    1.53,
+    100.38
    ],
    "show": [
     0,
@@ -1583,13 +1579,13 @@
    "anchor": "Z4_Play_Stage_4",
    "blender": [
     -45.29,
-    -21.81,
-    2.96
+    -21.79,
+    2.99
    ],
    "three": [
     -45.29,
-    2.96,
-    21.81
+    2.99,
+    21.79
    ],
    "show": [
     0,
@@ -2127,30 +2123,6 @@
    "color": null
   },
   {
-   "id": "x_team",
-   "kind": "landmark",
-   "zone": null,
-   "zh": "團隊小山丘",
-   "en": "Our Team's Hill",
-   "anchor": "Team_Monument",
-   "blender": [
-    -26.13,
-    -80.8,
-    5.18
-   ],
-   "three": [
-    -26.13,
-    5.18,
-    80.8
-   ],
-   "show": [
-    0,
-    60
-   ],
-   "priority": 3,
-   "color": null
-  },
-  {
    "id": "x_lantern",
    "kind": "landmark",
    "zone": null,
@@ -2184,12 +2156,84 @@
    "blender": [
     -16.3,
     -105.4,
-    5.29
+    5.28
    ],
    "three": [
     -16.3,
-    5.29,
+    5.28,
     105.4
+   ],
+   "show": [
+    0,
+    42
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "x_clock",
+   "kind": "service",
+   "zone": null,
+   "zh": "大時鐘",
+   "en": "The Island's Clock",
+   "anchor": "Park_Clock",
+   "blender": [
+    -15.6,
+    -100.2,
+    7.56
+   ],
+   "three": [
+    -15.6,
+    7.56,
+    100.2
+   ],
+   "show": [
+    0,
+    42
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "x_pier",
+   "kind": "service",
+   "zone": null,
+   "zh": "渡輪碼頭",
+   "en": "Ferry Pier",
+   "anchor": "Z0_Ferry_Pier_Lamps",
+   "blender": [
+    1.39,
+    -103.3,
+    2.78
+   ],
+   "three": [
+    1.39,
+    2.78,
+    103.3
+   ],
+   "show": [
+    0,
+    42
+   ],
+   "priority": 4,
+   "color": null
+  },
+  {
+   "id": "x_balloon",
+   "kind": "service",
+   "zone": null,
+   "zh": "熱氣球起降場",
+   "en": "Balloon Landing",
+   "anchor": "Z8_Balloon_Landing_Marks",
+   "blender": [
+    33.84,
+    24.02,
+    3.59
+   ],
+   "three": [
+    33.84,
+    3.59,
+    -24.02
    ],
    "show": [
     0,
@@ -2295,126 +2339,6 @@
    "color": null
   },
   {
-   "id": "x_instagram",
-   "kind": "social",
-   "zone": null,
-   "zh": "Instagram",
-   "en": null,
-   "anchor": "Social_Statue_instagram",
-   "blender": [
-    -27.89,
-    -79.83,
-    3.84
-   ],
-   "three": [
-    -27.89,
-    3.84,
-    79.83
-   ],
-   "show": [
-    0,
-    15
-   ],
-   "priority": 5,
-   "color": null
-  },
-  {
-   "id": "x_facebook",
-   "kind": "social",
-   "zone": null,
-   "zh": "Facebook",
-   "en": null,
-   "anchor": "Social_Statue_facebook",
-   "blender": [
-    -27.89,
-    -81.78,
-    3.85
-   ],
-   "three": [
-    -27.89,
-    3.85,
-    81.78
-   ],
-   "show": [
-    0,
-    15
-   ],
-   "priority": 5,
-   "color": null
-  },
-  {
-   "id": "x_youtube",
-   "kind": "social",
-   "zone": null,
-   "zh": "YouTube",
-   "en": null,
-   "anchor": "Social_Statue_youtube",
-   "blender": [
-    -26.2,
-    -82.75,
-    3.76
-   ],
-   "three": [
-    -26.2,
-    3.76,
-    82.75
-   ],
-   "show": [
-    0,
-    15
-   ],
-   "priority": 5,
-   "color": null
-  },
-  {
-   "id": "x_threads",
-   "kind": "social",
-   "zone": null,
-   "zh": "Threads",
-   "en": null,
-   "anchor": "Social_Statue_threads",
-   "blender": [
-    -24.51,
-    -81.78,
-    3.85
-   ],
-   "three": [
-    -24.51,
-    3.85,
-    81.78
-   ],
-   "show": [
-    0,
-    15
-   ],
-   "priority": 5,
-   "color": null
-  },
-  {
-   "id": "x_website",
-   "kind": "social",
-   "zone": null,
-   "zh": "作品網站",
-   "en": "Our website",
-   "anchor": "Social_Statue_website",
-   "blender": [
-    -24.51,
-    -79.82,
-    4.05
-   ],
-   "three": [
-    -24.51,
-    4.05,
-    79.82
-   ],
-   "show": [
-    0,
-    15
-   ],
-   "priority": 5,
-   "color": null
-  },
-  {
    "id": "r_loop_w",
    "kind": "road",
    "zone": null,
@@ -2496,11 +2420,11 @@
    "blender": [
     29.84,
     116.74,
-    4.09
+    4.0
    ],
    "three": [
     29.84,
-    4.09,
+    4.0,
     -116.74
    ],
    "show": [
@@ -2518,12 +2442,12 @@
    "en": "Lalashan Butterfly Hall",
    "anchor": "Z2_Lalashan_Gate",
    "blender": [
-    8.37,
+    8.35,
     87.12,
     3.3
    ],
    "three": [
-    8.37,
+    8.35,
     3.3,
     -87.12
    ],
@@ -2544,11 +2468,11 @@
    "blender": [
     -19.39,
     36.44,
-    4.13
+    4.05
    ],
    "three": [
     -19.39,
-    4.13,
+    4.05,
     -36.44
    ],
    "show": [
@@ -2568,11 +2492,11 @@
    "blender": [
     -51.73,
     -3.73,
-    4.08
+    3.99
    ],
    "three": [
     -51.73,
-    4.08,
+    3.99,
     3.73
    ],
    "show": [
@@ -2592,11 +2516,11 @@
    "blender": [
     -60.73,
     -36.86,
-    4.11
+    4.02
    ],
    "three": [
     -60.73,
-    4.11,
+    4.02,
     36.86
    ],
    "show": [
@@ -2640,11 +2564,11 @@
    "blender": [
     -10.07,
     -61.8,
-    4.35
+    4.26
    ],
    "three": [
     -10.07,
-    4.35,
+    4.26,
     61.8
    ],
    "show": [

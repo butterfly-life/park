@@ -116,12 +116,13 @@ export class Controls {
     return { x: 0, z: 0 };
   }
 
-  /** heading: the character's facing (radians); moving: whether it walked this frame */
-  update(dt, charPos, heading, moving) {
-    if (moving) {
+  /** heading: the character's facing (radians); moving: whether it walked this frame; round: swing round behind it
+   *  whatever the angle (a bicycle turning out of its dock) */
+  update(dt, charPos, heading, moving, round = false) {
+    if (moving || round) {
       let diff = heading - this.yaw;
       diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-      if (Math.abs(diff) < NO_FOLLOW) this.yaw += diff * (1 - Math.exp(-dt * FOLLOW_RATE));
+      if (round || Math.abs(diff) < NO_FOLLOW) this.yaw += diff * (1 - Math.exp(-dt * FOLLOW_RATE));
     }
     const k = 1 - Math.exp(-dt * 10);
     this.target.x += (charPos.x - this.target.x) * k;

@@ -1,14 +1,14 @@
 import * as THREE from 'three';
-import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { LooseButterflies } from './butterflies.js';
 import { QUESTS, AGAIN, LATER, ALL_DONE } from './quests.js';
-import { butterflySVG } from './stories.js';
+import { butterfly } from './pics.js';
 import { wrap } from './people.js';
+import { perform, ON_THE_SPOT } from './traits.js';
 import { SPECIES } from './animals.js';
 
-// The guides of the zones (2026-12-27: every zone's hands-on scene is brought in by a character; since 2026-12-28 one of the animals of animals.js). Walk up, press E: the
+// The guides of the zones (2026-12-27: every zone's hands-on scene is brought in by a character; since 2026-12-28 one of the animals of animals.js). Walk up, click the button: the
 // camera looks over the visitor's shoulder, the guide says what the butterfly needs and gives the mission; the mission is
-// the zone's scene (play.js); afterwards one question, a stamp in the 護蝶手冊 (Q) and a butterfly that follows the visitor.
+// the zone's scene (play.js); afterwards one question, a stamp in the 護蝶手冊 and a butterfly that follows the visitor.
 // The words are in quests.js.
 
 const NEAR = 7; // units: the button shows this close to a guide
@@ -29,15 +29,9 @@ export class Guides {
       p.pos.set(x, this.walk.height(x, z), z);
       p.home = p.h = Math.atan2(q.to[0] - x, -q.to[1] - z);
       this.walk.addSolid(x, z, 0.2);
-      const el = document.createElement('div');
-      el.className = 'lb guide';
-      const obj = new CSS2DObject(el);
-      obj.position.set(x, p.pos.y + p.tall + 0.12, z);
-      obj.center.set(0.5, 1);
-      this.scene.add(obj);
-      this.labels.items.push({ obj, el, show: [0, 26], kind: 'guide' });
-      const g = { q, p, el, done: false, tried: false, at: new THREE.Vector3(x, p.pos.y + 1.5, z) };
-      this.interact.add({ p: g.at, near: NEAR, first: 0.8, html: () => `<b>說話</b>${q.name}${g.done ? '' : `：${q.title}`}<kbd>E</kbd>`, act: () => this.start(g) });
+      const label = this.labels.add('guide', new THREE.Vector3(x, p.pos.y + p.tall + 0.12, z), [0, 22]);
+      const g = { q, p, label, done: false, tried: false, at: new THREE.Vector3(x, p.pos.y + 1.5, z) };
+      this.interact.add({ p: g.at, near: NEAR, first: 0.8, html: () => `<b>說話</b>${q.name}${g.done ? '' : `：${q.title}`}`, act: () => this.start(g) });
       return g;
     });
     this.byKey = Object.fromEntries(this.list.map((g) => [g.q.key, g]));
@@ -63,17 +57,14 @@ export class Guides {
     window.addEventListener('keydown', (e) => {
       if (this.state !== 'on') return;
       if (e.code === 'Escape') this.end();
-      if ((e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'KeyE') && !e.repeat && this.plain && document.activeElement?.tagName !== 'BUTTON') this.row.querySelector('button')?.click();
-      if (/^(Digit|Numpad)[1-4]$/.test(e.code)) this.row.querySelectorAll('button')[Number(e.code.at(-1)) - 1]?.click();
     });
 
     // ---- the 護蝶手冊
     this.book = document.getElementById('book');
     this.bookButton = document.getElementById('book-button');
-    this.bookButton.addEventListener('click', () => this.openBook(!this.bookOpen));
+    this.bookButton.addEventListener('click', () => (this.bookButton.blur(), this.openBook(!this.bookOpen)));
     this.book.querySelector('.close').addEventListener('click', () => this.openBook(false));
     window.addEventListener('keydown', (e) => {
-      if (e.code === 'KeyQ' && !e.repeat && !document.body.classList.contains('intro')) this.openBook(!this.bookOpen);
       if (e.code === 'Escape' && this.bookOpen) this.openBook(false);
     });
     this.refresh();
@@ -96,7 +87,7 @@ export class Guides {
   }
 
   // ---------------------------------------------------------------- the talk
-  /** from the story card: talk to the zone's guide, wherever in the zone the visitor stands */
+  /** from the mission card: talk to the zone's guide, wherever in the zone the visitor stands */
   talk(key) {
     const g = this.byKey[key];
     if (!g || this.busy) return;
@@ -147,13 +138,13 @@ export class Guides {
     if (!g.tried) {
       for (const line of q.hello) {
         this.say(...line);
-        await this.ask(['繼續 ▸']);
+        await this.ask(['繼續']);
       }
     }
     this.say(...q.ask);
     if ((await this.ask(['接受任務', '等一下再來'], true)) === 1) {
       this.say(...LATER);
-      await this.ask(['好 ▸']);
+      await this.ask(['好']);
       return this.end();
     }
     this.mission(g);
@@ -162,10 +153,9 @@ export class Guides {
   /** the camera comes round and the panel opens (again after the scene) */
   come(g) {
     const { q } = g;
-    this.el.style.setProperty('--who', q.color);
     this.el.querySelector('.name').textContent = q.name;
     this.el.querySelector('.who').textContent = `${SPECIES[q.look.kind].zh}・${q.role}`;
-    this.el.querySelector('.pic').innerHTML = butterflySVG(q.wings);
+    this.el.querySelector('.pic').innerHTML = butterfly(q.wings);
     this.zh.textContent = this.en.textContent = '';
     this.row.innerHTML = '';
     this.labels.only = new Set();
@@ -178,7 +168,7 @@ export class Guides {
     this.shut();
     this.state = 'play';
     g.p.shown = false; // not in the picture of the scene
-    this.play.doneLabel = `回去找${g.q.name} ▸`;
+    this.play.doneLabel = `回去找${g.q.name}`;
     this.play.onLeave = (_, finished) => (this.finished = finished);
     this.finished = false;
     this.play.start(g.q.key);
@@ -198,7 +188,7 @@ export class Guides {
     this.arrived = false;
     this.come(g).then(async () => {
       this.say(...g.q.thanks);
-      await this.ask([g.done ? '再考我一題 ▸' : '考我吧 ▸']);
+      await this.ask([g.done ? '再考我一題' : '考我吧']);
       this.quiz(g);
     });
   }
@@ -218,15 +208,15 @@ export class Guides {
     this.say(...z.yes);
     const first = !g.done;
     if (first) this.stamp(g);
-    await this.ask([first ? '蓋章！▸' : '繼續 ▸']);
+    await this.ask([first ? '蓋章！' : '繼續']);
     g.p.waveTo = 0;
     if (first && this.stamps === this.list.length) {
       this.say(...ALL_DONE);
-      if ((await this.ask(['打開護蝶手冊', '繼續逛 ▸'], true)) === 0) this.openBook(true);
+      if ((await this.ask(['打開護蝶手冊', '繼續逛'], true)) === 0) this.openBook(true);
       return this.end();
     }
     this.say(...bye);
-    if ((await this.ask(['繼續逛 ▸', '看護蝶手冊'], true)) === 1) this.openBook(true);
+    if ((await this.ask(['繼續逛', '看護蝶手冊'], true)) === 1) this.openBook(true);
     this.end();
   }
 
@@ -238,7 +228,7 @@ export class Guides {
     const at = this.heroAt;
     const start = g.p.pos.clone();
     const i = this.follow.add({
-      colors: g.q.follow.map((c) => new THREE.Color(c)),
+      species: g.q.wings,
       span: 0.34,
       path: (t, out) => {
         // up from the guide's hand, then loosely round the visitor's head, each on its own ring
@@ -290,7 +280,7 @@ export class Guides {
     if (this.now) this.now.p.talkTo = 1;
   }
 
-  /** buttons; gives the number of the one pressed. choice: Enter and E must not pick by accident; tall: one under another */
+  /** buttons; gives the number of the one pressed. choice: more than one way to go on; tall: one under another */
   ask(labels, choice = false, tall = false) {
     this.row.innerHTML = '';
     this.row.classList.toggle('tall', tall);
@@ -299,7 +289,7 @@ export class Guides {
       labels.forEach((text, i) => {
         const b = document.createElement('button');
         b.type = 'button';
-        b.innerHTML = choice ? `<kbd>${i + 1}</kbd>${text}` : text;
+        b.textContent = text;
         if (i && !tall) b.className = 'plain';
         b.addEventListener('click', () => {
           b.blur();
@@ -325,7 +315,8 @@ export class Guides {
 
   refresh(fresh = null) {
     const n = this.stamps;
-    this.bookButton.textContent = `護蝶手冊 ${n} / ${this.list.length}`;
+    this.bookButton.textContent = `護蝶手冊 ${n}/${this.list.length}`;
+    this.bookButton.title = `護蝶手冊：已經有 ${n} / ${this.list.length} 個章`;
     this.book.querySelector('.count').textContent = n === this.list.length ? ALL_DONE[0] : `完成任務就能蓋章，已經有 ${n} / ${this.list.length} 個`;
     const grid = this.book.querySelector('.grid');
     grid.innerHTML = '';
@@ -333,16 +324,15 @@ export class Guides {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = `page${g.done ? ' done' : ''}${g === fresh ? ' fresh' : ''}`;
-      b.style.setProperty('--who', g.q.color);
       const shots = this.play.album[g.q.key]; // the zone before and after
-      b.innerHTML = `<span class="pic">${butterflySVG(g.q.wings)}</span><b>${g.q.title}</b><small>${g.q.place}・${g.q.name}</small>${g.done && shots?.after ? `<span class="shots"><img src="${shots.before}" alt="任務前" /><img src="${shots.after}" alt="任務後" /></span>` : ''}<i>${g.done ? '完成' : '帶我去 ▸'}</i>`;
+      b.innerHTML = `<span class="pic">${butterfly(g.q.wings)}</span><b>${g.q.title}</b><small>${g.q.place}・${g.q.name}</small>${g.done && shots?.after ? `<span class="shots"><img src="${shots.before}" alt="任務前" /><img src="${shots.after}" alt="任務後" /></span>` : ''}<i>${g.done ? '完成' : '帶我去'}</i>`;
       b.addEventListener('click', () => {
         this.openBook(false);
         if (!this.busy) this.goTo(g.q.key);
       });
       grid.appendChild(b);
-      g.el.innerHTML = `${g.done ? '' : '<i>!</i>'}${g.q.name}<small>${SPECIES[g.q.look.kind].zh}・${g.q.role}</small>`;
-      g.el.classList.toggle('done', g.done);
+      g.label.text.innerHTML = `${g.done ? '' : '<i>!</i>'}${g.q.name}`;
+      g.label.el.classList.toggle('done', g.done);
     }
   }
 
@@ -362,6 +352,12 @@ export class Guides {
         const seen = d < 9 && free;
         p.turnTo = seen ? THREE.MathUtils.clamp(wrap(to - p.h), -1.1, 1.1) : 0.35 * Math.sin(p.seed * 9 + performance.now() / 2600);
         p.waveTo = seen && !g.done && d > 2.6 ? 1 : 0;
+        // now and then it does what its kind does: a sign that one can see from the road
+        g.trick = (g.trick ?? 3 + p.seed * 9) - (free && d < 18 ? dt : 0);
+        if (g.trick < 0 && d > 2.2) {
+          g.trick = 12 + Math.random() * 12;
+          perform(p, ON_THE_SPOT[p.kind]);
+        }
       }
     }
     this.follow.update(dt);

@@ -55,8 +55,7 @@ export class Bikes {
     this.panel.querySelector('.bell').addEventListener('click', (e) => (e.currentTarget.blur(), this.sound?.bell()));
     window.addEventListener('keydown', (e) => {
       if (!this.driving || e.repeat) return;
-      if (e.code === 'KeyE' && this.sat > 0.4) this.off();
-      if (e.code === 'Space') this.sound?.bell();
+      if (e.code === 'Escape' && this.sat > 0.4) this.off();
     });
     this.stations = (this.data.stations ?? []).map((s) => ({
       ...s,
@@ -74,7 +73,7 @@ export class Bikes {
       c.i = i;
       this.park(c);
       this.pose(c);
-      this.interact.add({ p: c.p, near: 1.45, html: () => '<b>蝴蝶單車</b>借一台，免費<kbd>E</kbd>', act: () => this.on(c), when: () => !this.driving && !c.glide });
+      this.interact.add({ p: c.p, near: 1.45, html: () => '<b>蝴蝶單車</b>借一台，免費', act: () => this.on(c), when: () => !this.driving && !c.glide });
     });
     this.send();
     // at a station's screen: the nearest bicycle in its docks
@@ -85,7 +84,7 @@ export class Bikes {
         p,
         near: 2.2,
         first: 1.3,
-        html: () => `<b>單車站</b>${free() ? '借一台，免費' : '單車都借出去了'}<kbd>E</kbd>`,
+        html: () => `<b>單車站</b>${free() ? '借一台，免費' : '單車都借出去了'}`,
         act: () => {
           const c = free();
           if (c) this.on(c);
@@ -174,7 +173,7 @@ export class Bikes {
     this.panel.classList.add('on');
     document.body.classList.add('driving');
     this.sound?.chime('card');
-    if (!this.told) this.toast(TOUCH ? '按住畫面，往手指的方向騎；放開會慢慢停下來' : '<b>W</b> 踩踏板　<b>S</b> 煞車　<b>A D</b> 轉彎　<b>空白鍵</b> 按鈴　<b>E</b> 下車', 7);
+    if (!this.told) this.toast(TOUCH ? '按住畫面，往手指的方向騎；放開會慢慢停下來' : '按住畫面，往滑鼠的方向騎；放開會慢慢停下來', 6);
     this.told = true;
   }
 
@@ -436,7 +435,7 @@ export class Bikes {
       const kmh = Math.round(Math.abs(c.v) * 2 * 3.6 * 0.38); // the park's scale is a walk in slow motion: say what a bicycle would show
       if (kmh !== this.kmh) this.panel.querySelector('output').textContent = this.kmh = kmh;
       const back = !!this.stationNear(c);
-      if (back !== this.back) this.panel.querySelector('.leave').innerHTML = `${(this.back = back) ? '還車' : '下車'} <kbd>E</kbd>`;
+      if (back !== this.back) this.panel.querySelector('.leave').textContent = (this.back = back) ? '還車' : '下車';
     }
     this.sound?.bicycle(dt, c ? Math.abs(c.v) : 0, !!c && c.gas <= 0);
     this.send();

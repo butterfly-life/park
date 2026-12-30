@@ -3,10 +3,12 @@ import { pinTo } from './interact.js';
 import { SMALL_TALK, KIND_TALK, NIGHT_TALK } from './quests.js';
 import { KINDS } from './animals.js';
 import { wrap } from './people.js';
+import { perform, pace, stopAct, TRICK, Pools, Swim, Swimmers } from './traits.js';
 
 // Animals (2026-12-28; animals.js) strolling along the island's roads and footpaths: alone, in pairs, now and then with
-// a child, with a 斗笠, a 茄芷袋 or a cup of 珍珠奶茶. They keep to the right, stop to look about, greet the visitor with a wave and a word, and step aside: nobody ever stands in
-// the way. The lines they follow are the middles of the roads from the .blend (data/ways.json, export_web.py).
+// a child, with a 斗笠, a 茄芷袋 or a cup of 珍珠奶茶. They keep to the right, stop to look about, greet the visitor with a
+// wave and a word, and step aside: nobody ever stands in the way. Now and then each does what its kind does: magpies fly on
+// a little, salmon go for a swim, deer bound, … (traits.js). The lines they follow are the middles of the roads from the .blend (data/ways.json, export_web.py).
 // Only a couple of dozen exist: who falls far behind the visitor turns up again on a road farther on.
 
 const GROUPS = [1, 1, 2, 1, 3, 1, 2, 1, 1, 2, 1, 1, 2, 1, 3]; // how many walk together
@@ -37,8 +39,10 @@ function randomLook(child, kind = KINDS[turn++ % KINDS.length]) {
 
 export class Walkers {
   /** ways: ways.json; hero: () => { pos, radius } the visitor, or the bicycle they ride */
-  constructor({ people, walk, ways, camera }) {
+  constructor({ people, walk, ways, camera, pools }) {
     this.people = people;
+    this.pools = pools; // where one can swim
+    this.swimmers = pools && new Swimmers(people, pools);
     this.walk = walk;
     this.camera = camera;
     this.ways = ways.ways.flatMap(({ name, w, pts }) => {
@@ -99,8 +103,11 @@ export class Walkers {
       if (d < (first ? 6 : BORN[0]) || d > BORN[1]) continue;
       if (this.groups.some((o) => o !== g && o.way && Math.hypot(o.x - c.x, o.z - c.z) < 4)) continue;
       if (!first && d < 34 && this.inView(c)) continue; // nobody pops up before one's eyes
-      Object.assign(g, { way: c.way, s: c.s, x: c.x, z: c.z, dir: Math.random() < 0.5 ? 1 : -1, speed: rand(0.75, 1.15) * (g.n > 1 ? 0.85 : 1), pause: 0, next: rand(5, 16), greeted: 0, last: null });
+      Object.assign(g, { way: c.way, s: c.s, x: c.x, z: c.z, dir: Math.random() < 0.5 ? 1 : -1, speed: rand(0.75, 1.15) * (g.n > 1 ? 0.85 : 1), pause: 0, next: rand(5, 16), trick: rand(3, 14), greeted: 0, last: null });
       for (const m of g.members) {
+        m.swim = null;
+        stopAct(m.p);
+        m.p.waveTo = 0;
         this.aim(g, m);
         m.p.pos.set(m.x, this.walk.height(m.x, m.z), m.z);
         m.p.h = this.course(g);
@@ -144,6 +151,7 @@ export class Walkers {
   /** visitor: { x, z, r (how much room it needs), face: true when people should greet it, talk: for how long it has been
    *  talking to a guide (then the room is the picture of the talk) } */
   update(dt, visitor) {
+    this.swimmers?.update(dt, visitor);
     this.quiet -= dt;
     for (const g of this.groups) {
       if (!g.way || Math.hypot(g.x - visitor.x, g.z - visitor.z) > FAR) {
@@ -157,9 +165,30 @@ export class Walkers {
     if (s) {
       s.t -= dt;
       if (s.t < 0) this.said = null;
-      s.p.set(s.m.p.pos.x, s.m.p.pos.y + s.m.p.tall + 0.28, s.m.p.pos.z);
+      s.p.set(s.m.p.pos.x, s.m.p.pos.y + s.m.p.lift + s.m.p.tall + 0.28, s.m.p.pos.z);
     }
     pinTo(this.bubble, this.said && visitor.face ? s.p : null, this.camera);
+  }
+
+  /** what this kind does: all of one kind together, one after the other */
+  trick(g, dt) {
+    g.trick -= dt;
+    if (g.trick > 0 || g.pause > 0 || g.meet > 0 || g.members.some(({ p, swim }) => p.act || swim)) return;
+    g.trick = rand(11, 24);
+    const c = at(g.way, g.s);
+    g.members.forEach((m, i) => {
+      const { p } = m;
+      const spot = p.kind === 'salmon' && this.pools?.near(p.pos.x, p.pos.z);
+      if (spot && Math.abs(spot.y - p.pos.y) < 2.2 && !this.walk.solidAt(spot.x, spot.z)) {
+        m.swim = new Swim(this.pools, p, spot);
+        g.trick = rand(30, 50);
+      } else perform(p, p.kind === 'magpie' && this.low(c) ? 'flutter' : TRICK[p.kind], i * 0.38);
+    });
+  }
+
+  /** a roof, a bridge or a gate over the road: no flying there */
+  low({ x, z }) {
+    return this.walk.open(x, z) < 0.5;
   }
 
   stroll(g, dt, visitor) {
@@ -169,7 +198,7 @@ export class Walkers {
     // a greeting: stop, turn, wave, a word
     if (visitor.face && d < GREET && g.greeted < 0 && !this.said && this.quiet < 0) {
       g.greeted = 40;
-      this.quiet = 6;
+      this.quiet = rand(26, 40); // a word now and then, not at every step
       g.pause = 3.6;
       g.meet = 3.4;
       this.bubble.textContent = pick(this.dark?.() && Math.random() < 0.6 ? NIGHT_TALK : Math.random() < 0.4 ? KIND_TALK[lead.kind] : SMALL_TALK);
@@ -181,12 +210,16 @@ export class Walkers {
       g.next = rand(9, 24);
       if (!g.pause) g.pause = rand(2, 5);
     }
+    if (!visitor.talk) this.trick(g, dt);
+    const same = g.members.every(({ p }) => p.kind === lead.kind);
+    const rush = same ? Math.max(...g.members.map(({ p }) => pace(p))) : 1;
+    if (g.members.some((m) => m.swim)) g.pause = Math.max(g.pause, 0.5); // the others wait on the bank
     let go = 0;
     if (g.pause > 0) g.pause = Math.max(0, g.pause - dt);
     else {
       // wait for a member who fell behind
       const gap = Math.max(...g.members.map((m) => Math.hypot(m.p.pos.x - m.x, m.p.pos.z - m.z)));
-      if (gap < 0.8) go = g.speed * dt;
+      if (gap < 0.8 * Math.max(1, rush)) go = g.speed * dt * rush;
     }
     if (go) this.advance(g, go);
     const c = at(g.way, g.s);
@@ -198,11 +231,17 @@ export class Walkers {
         g.dir *= -1; // a closed gate ahead: back the way they came
         this.aim(g, m);
       }
+      if (m.swim) {
+        if (m.swim.update(dt, visitor, { x: m.x, y: this.walk.height(m.x, m.z), z: m.z })) m.swim = null;
+        p.turnTo = 0;
+        p.scale = Math.min(1, p.scale + dt * 2.2);
+        continue;
+      }
       // walk to that place at walking pace, stepping aside for the visitor
       let tx = m.x - p.pos.x;
       let tz = m.z - p.pos.z;
       const dist = Math.hypot(tx, tz);
-      const step = Math.min(dist, g.speed * 1.5 * dt);
+      const step = Math.min(dist, g.speed * 1.5 * Math.max(1, rush) * dt);
       let mx = dist > 0.03 ? (tx / dist) * step : 0;
       let mz = dist > 0.03 ? (tz / dist) * step : 0;
       const ax = p.pos.x - visitor.x;
@@ -225,7 +264,7 @@ export class Walkers {
       p.pos.y += (floor - p.pos.y) * Math.min(1, dt * 12);
       const moved = Math.hypot(mx, mz) / Math.max(dt, 1e-4);
       p.speed = moved > 0.12 ? Math.min(moved, 1.6) : 0;
-      if (p.speed && dist > 0.03) p.h += wrap(Math.atan2(mx, mz) - p.h) * Math.min(1, dt * 5);
+      if (moved > 0.12 && dist > 0.03) p.h += wrap(Math.atan2(mx, mz) - p.h) * Math.min(1, dt * 5);
       const to = Math.atan2(visitor.x - p.pos.x, visitor.z - p.pos.z);
       if (g.meet > 0) p.h += wrap(to - p.h) * Math.min(1, dt * 4);
       p.turnTo = g.meet > 0 ? 0 : g.pause > 0 ? 0.8 * Math.sin(p.seed * 20 + g.pause * 1.6) : visitor.face && near < 5 ? THREE.MathUtils.clamp(wrap(to - p.h), -0.9, 0.9) : 0;

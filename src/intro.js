@@ -129,7 +129,7 @@ export class Intro {
       this.look.lerpVectors(this.fromLook, this.airLook, k);
       this.camera.position.lerpVectors(this.from, this.airPos, k);
       this.camera.lookAt(this.look);
-      this.fog(ease(Math.min(1, this.t / (FLY_TIME * 0.6))));
+      this.fog(Math.min(1, k * 5)); // the haze opens as fast as the camera climbs
       if (k >= 1) {
         this.state = 'air';
         this.t = 0;

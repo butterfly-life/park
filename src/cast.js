@@ -4,7 +4,7 @@ import { People } from './people.js';
 import { heroLook } from './character.js';
 
 // Who the visitor is (2026-12-28): a row of the six animals on the opening card, and the same row in a panel that the
-// 角色 button (or C) opens while walking. Choosing one shows its name and one checked fact (animals.js).
+// button of the top left card opens while walking. Choosing one shows its name and one checked fact (animals.js).
 
 export class Cast {
   /** shoot(scene, camera, size): draws a picture of size × size and gives it as a data URL (main.js has the renderer);
@@ -29,7 +29,6 @@ export class Cast {
     this.button.addEventListener('click', () => (this.button.blur(), this.show(!this.open)));
     this.panel.addEventListener('click', (e) => (e.target === this.panel || e.target.closest('.leave')) && this.show(false));
     window.addEventListener('keydown', (e) => {
-      if (e.code === 'KeyC' && !e.repeat && !e.ctrlKey && !e.metaKey && !document.body.classList.contains('intro')) this.show(!this.open);
       if (this.open && (e.code === 'Escape' || e.code === 'Enter')) this.show(false);
     });
     this.mark();
@@ -47,7 +46,7 @@ export class Cast {
     const s = SPECIES[this.kind];
     for (const el of this.rows) {
       for (const b of el.querySelectorAll('button')) b.classList.toggle('on', b.dataset.kind === this.kind);
-      el.querySelector('.fact').innerHTML = `<b>${s.zh}</b>${s.fact[0]}<small>${s.en}: ${s.fact[1]}</small>`;
+      el.querySelector('.fact').innerHTML = `<b>${s.zh}</b>${s.fact[0]}<small>${s.en}: ${s.fact[1]}</small><span class="trick">招牌動作：${s.trick}（按空白鍵，或點一下牠）</span>`;
     }
     this.button.innerHTML = `<img alt="" src="${this.pics[this.kind]}" />換角色`;
   }
@@ -63,7 +62,7 @@ export class Cast {
 /** a head-and-shoulders picture of each animal in the visitor's outfit */
 function portraits(shoot) {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#f3ead6');
+  scene.background = new THREE.Color('#e4f1ee');
   scene.add(new THREE.HemisphereLight('#e4f2ff', '#c9b78f', 1.5));
   const sun = new THREE.DirectionalLight('#fff0d8', 2.1);
   sun.position.set(-3, 5, 7);

@@ -5,12 +5,12 @@
 //
 //   at      where the guide stands, Blender coordinates; to: the road point the guide faces
 //   look    animals.js: which animal, what it wears, the colours of its clothes
-//   follow  colours of the butterfly that joins the visitor afterwards (edge, inside)
+//   wings   the zone's butterfly (data/wings.json): on the cards, and the one that joins the visitor afterwards
 //   lines   [Chinese, English]; options: the first is the right one (the page shuffles them)
 
 export const QUESTS = [
   {
-    key: 'entrance', zone: 'Z0_Entrance', place: '總入口', wings: 'tiger', follow: ['#4a3b32', '#ee8f3c'],
+    key: 'entrance', zone: 'Z0_Entrance', place: '總入口', wings: 'troides',
     at: [-21.25, -99.6], to: [-19.38, -99.84],
     name: '蝶蝶', role: '樂園導覽員', color: '#e17945',
     look: { kind: 'deer', top: '#8c6bb8', accent: '#ee8f3c', wear: ['wings', 'flag'] },
@@ -20,7 +20,7 @@ export const QUESTS = [
       ['我們梅花鹿曾經在野外消失，是大家在墾丁一步一步把我們帶回來的。所以我知道，有人願意守護，真的很重要。', 'We sika deer were once gone from the wild, until people brought us back, step by step, in Kenting. So I know how much it matters when somebody cares.'],
       ['這本「護蝶手冊」送給你。島上有 9 位夥伴需要幫忙，每完成一個蝴蝶任務，就能蓋一個章，還會有一隻蝴蝶跟著你走。', 'Here is your Butterfly Keeper\'s book. Nine friends on the island need help: each mission earns a stamp, and a butterfly that follows you.'],
     ],
-    ask: ['第一個任務就在旁邊！地上的小台灣，有 8 隻蝴蝶睡著了。幫我叫醒牠們，順便看看牠們的家在哪裡，好嗎？', 'Your first mission is right here: eight butterflies are asleep on the little Taiwan. Will you wake them and see where they live?'],
+    ask: ['第一個任務就在旁邊！地上的小台灣，有 8 隻蝴蝶睡著了。你來當一隻黃裳鳳蝶，飛過去叫醒牠們，順便看看牠們的家在哪裡，好嗎？', 'Your first mission is right here: eight butterflies are asleep on the little Taiwan. Will you become a golden birdwing, fly over to wake them, and see where they live?'],
     thanks: ['整座島都醒過來了，謝謝你！離開之前，考你一題。', 'The whole island is awake. Thank you! One question before you go.'],
     quiz: {
       q: ['小小的台灣，有多少種蝴蝶？', 'How many kinds of butterflies live in little Taiwan?'],
@@ -31,13 +31,13 @@ export const QUESTS = [
     bye: ['往北走就是紫蝶幽谷，小紫在那裡等你。走累了，旁邊可以借腳踏車喔！', 'Purple Butterfly Valley is to the north, where Xiaozi is waiting. Tired of walking? Borrow a bicycle nearby!'],
   },
   {
-    key: 'maolin', zone: 'Z7_Maolin', place: '紫蝶幽谷', wings: 'crow', follow: ['#3b2f3c', '#5b3fa8'],
+    key: 'maolin', zone: 'Z7_Maolin', place: '紫蝶幽谷', wings: 'crow',
     at: [-13.38, -70.03], to: [-11.71, -71.4],
     name: '小紫', role: '紫斑蝶觀察員', color: '#6b52a8',
     look: { kind: 'bear', top: '#f0b93c', accent: '#7d68c8', wear: ['cap', 'vest', 'flag'] },
     title: '護送紫斑蝶過國道',
     hello: [['你好，我是台灣黑熊小紫。看到我胸前的 V 字了嗎？那就是我的名牌。', 'Hello, I am Xiaozi, a Formosan black bear. See the V on my chest? That is my name tag.'], ['你看馬路那邊！紫斑蝶在山谷裡躲過冬天，現在要往北飛，可是牠們飛得好低，一過國道就被車子撞落。', 'Look over at the road! The purple crows spent the winter in this valley. Now they are heading north, but they fly so low that the cars knock them down.']],
-    ask: ['這裡還沒有防護網，我一隻熊忙不過來。你願意幫牠們開一條安全的路嗎？', 'There is no net here yet, and I cannot do it alone. Will you help me make them a safe way across?'],
+    ask: ['這裡還沒有防護網，我一隻熊忙不過來。你願意先幫我數蝴蝶，再替牠們開一條安全的路嗎？', 'There is no net here yet, and I cannot do it alone. Will you help me count them, and then make them a safe way across?'],
     thanks: ['你看，牠們飛得好高，全部平安過去了！以後這裡都會是這樣。那我問你……', 'Look how high they fly: they all make it! From now on it will stay this way. Now tell me…'],
     quiz: {
       q: ['路邊的防護網，為什麼要架到約 4 公尺高？', 'Why does the net beside the road stand about 4 metres high?'],
@@ -48,13 +48,13 @@ export const QUESTS = [
     bye: ['下次在國道上看到黑色的網子，記得，那是為蝴蝶架的。', 'Next time you see a black net by the freeway, remember: it is there for the butterflies.'],
   },
   {
-    key: 'jinshi', zone: 'Z6_Jinshi', place: '金獅湖蝴蝶園', wings: 'paperKite', follow: ['#4a4a4a', '#f4f1e8'],
+    key: 'jinshi', zone: 'Z6_Jinshi', place: '金獅湖蝴蝶園', wings: 'idea',
     at: [-42.3, -66], to: [-43.09, -67.37],
     name: '阿藤', role: '蝴蝶園園丁', color: '#5a9a6a',
     look: { kind: 'macaque', top: '#c8453c', accent: '#5a9a6a', wear: ['straw', 'can', 'vest'], size: 1.05 },
     title: '幫花園留住蝴蝶',
     hello: [['你好，我是台灣獼猴阿藤，在這裡照顧花園。看到我的猴子朋友，請不要餵食，我們會自己找吃的。', 'Hello, I am Ateng, a Formosan macaque, and I look after this garden. If you meet my friends, please do not feed them: we find our own food.']],
-    ask: ['後面那塊花圃枯掉了，大白斑蝶總是停一下就飛走。你幫我想想，花園裡到底少種了什麼？', 'The beds behind me have withered, and the paper kites never stay. Will you help me find out what the garden is missing?'],
+    ask: ['後面那塊花圃枯掉了，大白斑蝶總是停一下就飛走。你來當一天的園丁，想想花園裡到底少種了什麼，好嗎？', 'The beds behind me have withered, and the paper kites never stay. Will you be the gardener for a day and find out what is missing?'],
     thanks: ['你看，牠們住下來了！', 'Look, they are staying!'],
     quiz: {
       q: ['想讓蝴蝶長住，花園裡要種什麼？', 'What must a garden grow if butterflies are to stay?'],
@@ -65,14 +65,14 @@ export const QUESTS = [
     bye: ['回家以後，陽台也可以種。記得選原生的植物。', 'You can do this on a balcony too. Choose native plants.'],
   },
   {
-    key: 'meinong', zone: 'Z5_Meinong', place: '黃蝶翠谷', wings: 'lemon', follow: ['#e8b92e', '#f7e07a'],
+    key: 'meinong', zone: 'Z5_Meinong', place: '黃蝶翠谷', wings: 'lemon',
     at: [-45.1, -42.2], to: [-46.4, -41.4],
     name: '黃婆婆', role: '美濃居民', color: '#d9a520',
     look: { kind: 'magpie', top: '#c8453c', accent: '#c8453c', wear: ['straw', 'apron'] },
     title: '一起守住黃蝶的家',
     hello: [['來，坐一下。我是台灣藍鵲黃婆婆。我們藍鵲一家人會一起顧巢，就像美濃人一起顧這座山谷。', 'Come, sit down. I am Granny Huang, a Taiwan blue magpie. We magpies guard the nest as a family, the way the people of Meinong guard this valley.']],
     ask: ['你看那排紅旗，那是要蓋大壩的地方。1990 年代，美濃真的遇過這件事。如果沒有人站出來，這裡會變成什麼樣子？跟我一起守住它好嗎？', 'See the red flags? A dam is to stand there. In the 1990s this really happened to Meinong. What would become of the valley if nobody stood up? Will you help me guard it?'],
-    thanks: ['紅旗拆掉了，換成我們的黃絲帶。森林還在，黃蝶也回來了，謝謝你！', 'The red flags are gone, and our yellow ribbons are up. The forest is still here, and the butterflies are back. Thank you!'],
+    thanks: ['紅旗拆掉了。每一條黃絲帶，都代表一位站出來的人。森林還在，黃蝶也回來了，謝謝你！', 'The red flags are gone. Every yellow ribbon stands for someone who stood up. The forest is still here, and the butterflies are back. Thank you!'],
     quiz: {
       q: ['淡黃蝶的毛毛蟲，吃什麼樹的葉子？', 'Which tree feeds the lemon emigrant\'s caterpillars?'],
       options: ['鐵刀木', '樟樹', '台灣檫樹'],
@@ -82,7 +82,7 @@ export const QUESTS = [
     bye: ['1995 年起，美濃人辦黃蝶祭。有機會來美濃，看真正的黃蝶。', 'Meinong has held its Yellow Butterfly Festival since 1995. Come to Meinong and see the real ones.'],
   },
   {
-    key: 'chiayi', zone: 'Z4_Chiayi', place: '嘉大昆蟲館', wings: 'birdwing', follow: ['#4a4038', '#f2b632'],
+    key: 'chiayi', zone: 'Z4_Chiayi', place: '嘉大昆蟲館', wings: 'troides',
     at: [-43.85, -14.7], to: [-42.59, -13.85],
     name: '馬博士', role: '昆蟲館解說員', color: '#c98a1e',
     look: { kind: 'deer', top: '#dfe6ea', accent: '#5f86a8', wear: ['antlers', 'glasses', 'vest', 'book'], size: 1.03 },
@@ -99,7 +99,7 @@ export const QUESTS = [
     bye: ['下次看到毛毛蟲，別嚇到牠，牠是還沒長大的蝴蝶。', 'When you meet a caterpillar, be gentle: it is a butterfly that has not grown up yet.'],
   },
   {
-    key: 'musheng', zone: 'Z3_Musheng', place: '木生昆蟲館', wings: 'specimen', follow: ['#6b4636', '#d9853f'],
+    key: 'musheng', zone: 'Z3_Musheng', place: '木生昆蟲館', wings: 'neptis',
     at: [-10.85, 20.4], to: [-11.86, 21.33],
     name: '小木', role: '昆蟲館館員', color: '#a8622c',
     look: { kind: 'cat', top: '#f0d9a8', accent: '#4f7f6a', wear: ['vest', 'pack'] },
@@ -116,7 +116,7 @@ export const QUESTS = [
     bye: ['這裡的人從捕蝶走到教小朋友認識自然。改變，永遠來得及。', 'People here went from catching butterflies to teaching children about nature. It is never too late to change.'],
   },
   {
-    key: 'fuyuan', zone: 'Z8_Fuyuan', place: '富源', wings: 'bluebottle', follow: ['#3a4448', '#5fc3d6'],
+    key: 'fuyuan', zone: 'Z8_Fuyuan', place: '富源', wings: 'sarpedon',
     at: [26.1, 3.3], to: [25.29, 2.15],
     name: '樟伯', role: '森林巡護員', color: '#3f7d6a',
     look: { kind: 'bear', top: '#e8cf9a', accent: '#4f8f6a', wear: ['straw', 'pack', 'scarf'], size: 1.04 },
@@ -133,7 +133,7 @@ export const QUESTS = [
     bye: ['這片森林和溪谷，調查到 148 種蝴蝶。慢慢找，不急。', 'A survey found 148 kinds of butterflies in this forest and valley. Look for them slowly.'],
   },
   {
-    key: 'lalashan', zone: 'Z2_Lalashan', place: '拉拉山', wings: 'maraho', follow: ['#3a3a3a', '#f4f1e8'],
+    key: 'lalashan', zone: 'Z2_Lalashan', place: '拉拉山', wings: 'maraho',
     at: [7.6, 81.8], to: [9.05, 81.71],
     name: '阿檫', role: '山林巡守員', color: '#a84a34',
     look: { kind: 'salmon', top: '#a84a34', accent: '#a84a34', wear: ['straw', 'pack', 'bag'], size: 1.04 },
@@ -150,7 +150,7 @@ export const QUESTS = [
     bye: ['在山裡看到牠，靜靜看就好，那是很難得的緣分。', 'If you ever meet one in the mountains, just watch quietly. It is a rare gift.'],
   },
   {
-    key: 'jiannan', zone: 'Z1_Jiannan', place: '劍南蝶園', wings: 'paris', follow: ['#3b4a4a', '#35b5b0'],
+    key: 'jiannan', zone: 'Z1_Jiannan', place: '劍南蝶園', wings: 'paris',
     at: [53.9, 100.6], to: [55.6, 99.7],
     name: '小琉', role: '蝶園志工', color: '#2f9a88',
     look: { kind: 'magpie', top: '#f6e6c0', accent: '#f0a03c', wear: ['cap', 'can'] },
@@ -172,16 +172,16 @@ export const QUESTS = [
 export const AGAIN = ['又見面了！想再做一次任務，還是再考你一題？', 'We meet again! Another go at the mission, or the question once more?'];
 /** at night they talk about the night */
 export const NIGHT_TALK = [
-  '路燈都亮了，晚上的島好漂亮。', '去東北角的廣場放一盞天燈吧！', '你看草地上，有螢火蟲！', '蝴蝶都睡了，我們小聲一點。', '101 的燈亮了，好像一節一節的竹子。', '聽，蟋蟀在唱歌。', '摩天輪晚上最美，去看過了嗎？', '按 T，天就會亮喔。',
+  '路燈都亮了，晚上的島好漂亮。', '去東北角的廣場放一盞天燈吧！', '你看草地上，有螢火蟲！', '蝴蝶都睡了，我們小聲一點。', '101 的燈亮了，好像一節一節的竹子。', '聽，蟋蟀在唱歌。', '摩天輪晚上最美，去看過了嗎？', '大時鐘撥一下，天就會亮喔。',
 ];
 export const LATER = ['沒關係，準備好了再來找我。', 'No problem. Come back when you are ready.'];
 export const ALL_DONE = ['9 個章都蓋滿了！從今天起，你也是守護蝴蝶的人。', 'All nine stamps! From today, you too are a keeper of butterflies.'];
 
 /** what the strolling people say as the visitor passes: small talk and tips, no facts */
 export const SMALL_TALK = [
-  '你也來看蝴蝶嗎？', '用看的就好，不要抓喔！', '我拍到一隻好漂亮的蝴蝶！', '小聲一點，牠在休息。', '今天的風好舒服。',
-  '找到導覽員，就可以接蝴蝶任務喔！', '按 M 打開地圖，點一下就能過去。', '那個大喇叭放的音樂，是不是很好聽？', '借一台腳踏車逛，輕鬆多了！', '呷飽未？今天要多走幾步喔！', '珍珠奶茶配蝴蝶，最享受了。',
-  '海上的船，會一直繞著島走。', '你的蝴蝶好可愛！', '走累了，就停下來看看花。', '團隊小山丘上有好多雕像，去看了嗎？', '我的護蝶手冊還差兩個章。',
+  '你也來看蝴蝶嗎？', '點一下你自己，看看有什麼招牌動作！', '用看的就好，不要抓喔！', '我拍到一隻好漂亮的蝴蝶！', '小聲一點，牠在休息。', '今天的風好舒服。',
+  '找到導覽員，就可以接蝴蝶任務喔！', '點一下角落的小地圖，想去哪就去哪。', '那個大喇叭放的音樂，是不是很好聽？', '借一台腳踏車逛，輕鬆多了！', '呷飽未？今天要多走幾步喔！', '珍珠奶茶配蝴蝶，最享受了。',
+  '海上的船，會一直繞著島走。', '你的蝴蝶好可愛！', '走累了，就停下來看看花。', '山丘上那個發光的蝴蝶標誌，看到了嗎？', '傍晚去西邊的海岸，夕陽很美喔！', '搭熱氣球看台灣，好像一隻蝴蝶。', '大時鐘可以調時間，去試試！', '我的護蝶手冊還差兩個章。',
 ];
 
 /** …and what an animal says of its own kind: tips, and only what animals.js / docs/08 section 9 has checked */

@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { LooseButterflies } from './butterflies.js';
 import { Traffic } from './traffic.js';
-import { PLAYS, colors } from './plays.js';
+import { PLAYS } from './plays.js';
 import { pinTo } from './interact.js';
+import { Hands } from './hands.js';
 
 // The hands-on scene of each zone: the guide's mission (guides.js starts it). This file is the stage: the camera
 // that flies over and back, the panel with the words and buttons, and small tools the scenes use. What
@@ -20,6 +21,77 @@ export const V = ([x, y, z = 0]) => new THREE.Vector3(x, z, -y); // Blender -> t
 const UNBUILT = ['Z5_Play_Dam_Built', 'Z5_Play_Flood']; // the dam that was never built: only a play shows it
 const _v = new THREE.Vector3();
 const SHOT = [400, 260]; // the pictures of before and after
+
+const ease3 = (t) => t * t * (3 - 2 * t);
+
+/** a mesh standing where m stands, of another geometry */
+/** the same material that never looks dry (daynight.js: DN_FRESH); one for each */
+const FRESH = new WeakMap();
+function freshOf(material) {
+  if (material.defines && 'DN_FRESH' in material.defines) return material;
+  let m = FRESH.get(material);
+  if (!m) {
+    m = material.clone();
+    m.defines = { ...material.defines, DN_FRESH: '' };
+    m.onBeforeCompile = material.onBeforeCompile; // (clone() leaves these two out)
+    m.customProgramCacheKey = material.customProgramCacheKey;
+    FRESH.set(material, m);
+  }
+  return m;
+}
+
+function like(m, geometry) {
+  const o = new THREE.Mesh(geometry, m.material);
+  o.matrixAutoUpdate = false;
+  o.matrix.copy(m.matrixWorld); // (the island stands at 0 and is not turned)
+  o.castShadow = m.castShadow;
+  o.receiveShadow = m.receiveShadow;
+  o.customDepthMaterial = m.customDepthMaterial;
+  o.frustumCulled = false;
+  return o;
+}
+
+/** the connected parts of a mesh: [{ mesh, tris: indices, c: middle in the park, min: its lowest height }] */
+function split(mesh) {
+  const pos = mesh.geometry.attributes.position;
+  const idx = mesh.geometry.index;
+  const n = idx ? idx.count : pos.count;
+  const at = (i) => (idx ? idx.getX(i) : i);
+  const same = new Map();
+  const up = []; // union-find over the places of the corners
+  const root = (a) => {
+    while (up[a] !== a) a = up[a] = up[up[a]];
+    return a;
+  };
+  const id = new Map();
+  const corner = (v) => {
+    let q = id.get(v);
+    if (q === undefined) {
+      const k = `${Math.round(pos.getX(v) * 500)},${Math.round(pos.getY(v) * 500)},${Math.round(pos.getZ(v) * 500)}`;
+      q = same.get(k);
+      if (q === undefined) same.set(k, (q = up.push(up.length) - 1));
+      id.set(v, q);
+    }
+    return q;
+  };
+  for (let i = 0; i < n; i += 3) {
+    const a = root(corner(at(i)));
+    up[root(corner(at(i + 1)))] = a;
+    up[root(corner(at(i + 2)))] = root(a);
+  }
+  const out = new Map();
+  for (let i = 0; i < n; i += 3) {
+    const r = root(corner(at(i)));
+    let q = out.get(r);
+    if (!q) out.set(r, (q = { mesh, tris: [], box: new THREE.Box3() }));
+    for (let j = 0; j < 3; j++) {
+      const v = at(i + j);
+      q.tris.push(v);
+      q.box.expandByPoint(_v.fromBufferAttribute(pos, v).applyMatrix4(mesh.matrixWorld));
+    }
+  }
+  return [...out.values()].map((q) => ({ ...q, c: q.box.getCenter(new THREE.Vector3()), min: q.box.min.y }));
+}
 
 export class Play {
   constructor({ scene, island, data, camera, controls, labels, butterflies, walk, sound, fade }) {
@@ -39,7 +111,6 @@ export class Play {
     this.busy = false;
     this.now = null; // the spot being played
     this.world = null; // world.js: what stands where before and after (main.js sets it)
-    this.kinds = (kind) => colors(this, kind);
     this.album = {}; // key -> { before, after }: pictures (data URLs)
     this.photo = null; // (camera, width, height) => data URL (main.js)
     this.tweens = [];
@@ -56,6 +127,12 @@ export class Play {
     for (const n of UNBUILT) {
       const o = this.part(n);
       if (o) o.visible = false;
+      o?.traverse((m) => {
+        if (!m.isMesh || m.material.name !== 'M_ZT_Flood') return;
+        m.material = freshOf(m.material); // water stays blue in the dry valley: everyone sees what has happened to it
+        m.material.color.set('#3a9cc4');
+        m.material.opacity = 0.9;
+      });
     }
     this.loose = new LooseButterflies();
     scene.add(this.loose.mesh);
@@ -86,11 +163,14 @@ export class Play {
     this.marks = document.getElementById('play-marks');
     this.el.querySelector('.leave').addEventListener('click', () => this.leave());
     this.pins = []; // { el, p } things to tap in the scene
+    this.hands = new Hands(this); // building, turning, pulling, watering… (hands.js)
+    this.extras = []; // what a scene adds to the park for a while
+    this.pools = null; // traits.js: drops of water (main.js sets it)
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Escape' && this.state === 'on') this.leave();
       if ((e.code === 'Enter' || e.code === 'NumpadEnter') && this.state === 'on' && document.activeElement?.tagName !== 'BUTTON') this.row.querySelector('button')?.click();
     });
-    this.doneLabel = '繼續逛 ▸'; // the button after the last sentence
+    this.doneLabel = '繼續逛'; // the button after the last sentence
     this.finished = false; // seen to its end this time?
     this.onLeave = null; // (spot, finished)
   }
@@ -151,7 +231,14 @@ export class Play {
     this.shot.look.copy(V(s.data.cam[1]));
     this.want = 'before';
     s.play.before?.(this, s.data);
-    await s.play.script(this, s.data);
+    try {
+      await s.play.script(this, s.data);
+    } catch (e) {
+      console.error(`scene ${s.key}:`, e); // never keep the visitor in a scene that cannot go on
+      return void this.leave();
+    }
+    this.hands.step(0);
+    this.clearExtras();
     this.world?.finish(s.key);
     this.finished = true;
     this.sound?.chime('ending');
@@ -203,6 +290,9 @@ export class Play {
   /** everything as the zones are now; a script still waiting for a click never goes on */
   reset() {
     this.tweens = [];
+    this.hands.stop();
+    this.hands.step(0);
+    this.clearExtras();
     for (const p of this.pins) p.el.remove();
     this.pins = [];
     this.row.innerHTML = '';
@@ -226,6 +316,146 @@ export class Play {
     if (!o) return null;
     if (!this.parts.has(o)) this.parts.set(o, { position: o.position.clone(), quaternion: o.quaternion.clone(), scale: o.scale.clone(), visible: !UNBUILT.includes(name) });
     return o;
+  }
+
+  /** something only this scene needs */
+  extra(o) {
+    this.scene.add(o);
+    this.extras.push(() => (o.removeFromParent(), o.traverse((m) => m.isMesh && m.geometry.dispose())));
+    return o;
+  }
+
+  clearExtras() {
+    for (const f of this.extras) f();
+    this.extras = [];
+  }
+
+  /** what the visitor plants keeps its colours, also while the zone round it is still dry (until the scene ends) */
+  fresh(names) {
+    for (const n of [names].flat()) {
+      this.part(n)?.traverse((m) => {
+        if (!m.isMesh) return;
+        const own = m.material;
+        m.material = freshOf(own);
+        this.extras.push(() => (m.material = own));
+      });
+    }
+  }
+
+  /** An object in pieces that come one by one (a cone, a tree, a bed of flowers…): [{ p: its foot, set(0..1), show(secs) }].
+   *  by: the material (a test for its name) that has one part in each piece; or bins: so many slices along the axis
+   *  'x', 'y' (north) or 'z' (up). only: the materials that take part, the rest just stands there. fresh: see above. The whole object is
+   *  hidden meanwhile and comes back at the end (clearExtras, then world.js). */
+  pieces(name, { by, bins, axis = 'x', only, join = 0.35, fresh = false }) {
+    const root = this.part(name);
+    if (!root) return [];
+    if (fresh) this.fresh(name);
+    const parts = []; // connected parts of the meshes: { mesh, tris, c: middle, min }
+    const rest = new THREE.Group();
+    root.updateWorldMatrix(true, true);
+    root.traverse((m) => {
+      if (!m.isMesh) return;
+      const joins = !only || only.test(m.material.name);
+      if (!joins) rest.add(like(m, m.geometry));
+      if (joins || by?.test(m.material.name)) parts.push(...split(m).map((q) => ({ ...q, still: !joins })));
+    });
+    const of = { x: (c) => c.x, y: (c) => -c.z, z: (c) => c.y }[axis];
+    let feet = [];
+    if (by) {
+      for (const q of parts) {
+        if (!by.test(q.mesh.material.name)) continue;
+        const f = feet.find((o) => Math.hypot(o.x - q.c.x, o.z - q.c.z) < join);
+        if (f) f.y = Math.min(f.y, q.min);
+        else feet.push(q.c.clone().setY(q.min));
+      }
+      feet.sort((a, b) => of(a) - of(b));
+      for (let i = parts.length; i--; ) if (parts[i].still) parts.splice(i, 1); // they only say where the pieces are
+    } else {
+      const lo = Math.min(...parts.map((q) => of(q.c)));
+      const hi = Math.max(...parts.map((q) => of(q.c))) + 1e-4;
+      feet = Array.from({ length: bins }, () => null);
+      for (const q of parts) q.bin = Math.floor(((of(q.c) - lo) / (hi - lo)) * bins);
+    }
+    const list = feet.map((p) => ({ p, tris: new Map(), box: new THREE.Box3() }));
+    for (const q of parts) {
+      let i = q.bin;
+      if (by) {
+        let bd = Infinity;
+        feet.forEach((f, j) => {
+          const d = Math.hypot(f.x - q.c.x, f.z - q.c.z);
+          if (d < bd) (bd = d), (i = j);
+        });
+      }
+      const o = list[i];
+      if (!o.tris.has(q.mesh)) o.tris.set(q.mesh, []);
+      o.tris.get(q.mesh).push(...q.tris);
+      o.box.expandByPoint(q.c);
+      o.box.min.y = Math.min(o.box.min.y, q.min);
+    }
+    const all = new THREE.Group();
+    all.add(rest);
+    const out = [];
+    for (const o of list) {
+      if (!o.tris.size) continue;
+      const g = new THREE.Group();
+      for (const [m, tris] of o.tris) {
+        const geo = new THREE.BufferGeometry();
+        for (const k in m.geometry.attributes) geo.setAttribute(k, m.geometry.attributes[k]);
+        geo.setIndex(tris);
+        geo.boundingSphere = m.geometry.boundingSphere?.clone() ?? null;
+        g.add(like(m, geo));
+      }
+      const foot = o.p ?? o.box.getCenter(new THREE.Vector3()).setY(o.box.min.y);
+      const piece = {
+        p: foot,
+        group: g,
+        on: false,
+        set: (k) => {
+          g.visible = piece.on = k > 0.01;
+          g.scale.setScalar(Math.max(k, 1e-3));
+          g.position.copy(foot).multiplyScalar(1 - Math.max(k, 1e-3));
+        },
+        show: (secs = 0.7) => this.tween(secs, piece.set, pop),
+      };
+      piece.set(0);
+      out.push(piece);
+      all.add(g);
+    }
+    root.parent.add(all);
+    root.visible = false;
+    this.extras.push(() => (all.removeFromParent(), (root.visible = out.every((q) => q.on))));
+    out.rest = rest; // what takes no part
+    return out;
+  }
+
+  /** the middles of an object's parts of one material: [Vector3] */
+  places(name, test, join = 0.3) {
+    const out = [];
+    const o = this.part(name);
+    o?.updateWorldMatrix(true, true);
+    o?.traverse((m) => {
+      if (!m.isMesh || !test.test(m.material.name)) return;
+      for (const q of split(m)) if (!out.some((c) => c.distanceTo(q.c) < join)) out.push(q.c);
+    });
+    return out;
+  }
+
+  /** a group as big as k, about the place c */
+  scaleAbout(group, c, k) {
+    const s = Math.max(k, 1e-3);
+    group.visible = k > 0.01;
+    group.scale.setScalar(s);
+    group.position.copy(c).multiplyScalar(1 - s);
+  }
+
+  /** the pieces come one after another as k goes from 0 to 1 */
+  wave(pieces, k) {
+    pieces.forEach((q, i) => q.set(ease3(THREE.MathUtils.clamp((k * (pieces.length + 2) - i) / 3, 0, 1))));
+  }
+
+  /** drops of water fall on a place */
+  water(p, r = 0.4, height = 0.9) {
+    this.pools?.sprinkle(p, r, height);
   }
 
   /** size of the named objects, 0 (gone) .. 1 */
@@ -359,6 +589,7 @@ export class Play {
     if (this.busy) this.fly(dt);
     if (this.want === 'before' && this.state === 'on') (this.want = null), this.snap('before');
     this.camera.updateMatrixWorld(); // the camera's last word this frame: the buttons are placed with it
+    if (this.busy && this.state !== 'out') this.hands.update(dt);
     for (const p of this.pins) pinTo(p.el, this.state === 'on' ? p.p : null, this.camera);
   }
 

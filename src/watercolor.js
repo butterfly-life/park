@@ -8,11 +8,6 @@ import * as THREE from 'three';
 //     wobbly wash edges, pigment grain and darker pooling where a form turns away (= NG_Watercolor)
 //  2. a full-screen pass flattens the picture into brushed patches (Kuwahara filter, 30% of the detail
 //     kept), draws soft brown pencil outlines round shapes (= Freestyle) and lays it on watercolour paper
-//
-// The page starts in this style; ?style=kode (or the P key) brings back the Kode Clubs / Coastal World look.
-
-export const STYLE = new URLSearchParams(location.search).get('style') === 'kode' ? 'kode' : 'watercolor';
-export const WATERCOLOR = STYLE === 'watercolor';
 
 // the same numbers as s5_watercolor.py where there is one
 export const WC = {

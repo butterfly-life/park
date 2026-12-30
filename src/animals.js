@@ -9,27 +9,27 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const SPECIES = {
   bear: {
-    zh: '台灣黑熊', en: 'Formosan black bear', size: 1.05, tall: 0.86, color: '#5a4a48',
+    zh: '台灣黑熊', trick: '坐下來休息', en: 'Formosan black bear', size: 1.05, tall: 0.86, color: '#5a4a48',
     fact: ['台灣唯一的原生熊，胸前有一個 V 字。目前是瀕臨絕種的保育類動物。', 'Taiwan\'s only native bear, with a V on its chest. It is endangered and protected.'],
   },
   macaque: {
-    zh: '台灣獼猴', en: 'Formosan macaque', size: 0.95, tall: 0.82, color: '#a07a58',
+    zh: '台灣獼猴', trick: '翻筋斗', en: 'Formosan macaque', size: 0.95, tall: 0.82, color: '#a07a58',
     fact: ['只住在台灣的猴子，也是台灣唯一的野生猴子。看到牠們，請不要餵食。', 'A monkey found only in Taiwan, and the only wild one here. Please do not feed it.'],
   },
   salmon: {
-    zh: '櫻花鉤吻鮭', en: 'Formosan landlocked salmon', size: 0.96, tall: 0.8, color: '#d4808a',
+    zh: '櫻花鉤吻鮭', trick: '跳出水面', en: 'Formosan landlocked salmon', size: 0.96, tall: 0.8, color: '#d4808a',
     fact: ['住在高山冰冷的溪水裡。曾經只剩 253 尾，經過保育，2020 年調查超過 1 萬尾。', 'It lives in cold mountain streams. Once down to 253 fish; a 2020 survey counted over 10,000.'],
   },
   deer: {
-    zh: '台灣梅花鹿', en: 'Formosan sika deer', size: 1.03, tall: 0.86, color: '#c07a42',
+    zh: '台灣梅花鹿', trick: '連續跳躍', en: 'Formosan sika deer', size: 1.03, tall: 0.86, color: '#c07a42',
     fact: ['1969 年左右在野外消失。1984 年起在墾丁復育，才又回到山野。', 'Gone from the wild around 1969. Since 1984 it has been brought back, in Kenting.'],
   },
   cat: {
-    zh: '石虎', en: 'Leopard cat', size: 0.93, tall: 0.86, color: '#c89a4e',
+    zh: '石虎', trick: '壓低身體，撲上去', en: 'Leopard cat', size: 0.93, tall: 0.86, color: '#c89a4e',
     fact: ['台灣的野生貓，耳朵後面有白斑。野外估計不到 500 隻，過馬路是牠們的大難題。', 'Taiwan\'s wild cat, with white spots behind its ears. Fewer than 500 are left; roads are a great danger.'],
   },
   magpie: {
-    zh: '台灣藍鵲', en: 'Taiwan blue magpie', size: 0.95, tall: 0.8, color: '#3f7fc4',
+    zh: '台灣藍鵲', trick: '張開翅膀小飛一段', en: 'Taiwan blue magpie', size: 0.95, tall: 0.8, color: '#3f7fc4',
     fact: ['只住在台灣的長尾鳥。哥哥姊姊會留下來，幫爸媽照顧弟弟妹妹。', 'A long-tailed bird found only in Taiwan. Older brothers and sisters stay to help raise the young.'],
   },
 };

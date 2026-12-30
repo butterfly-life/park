@@ -172,7 +172,7 @@ export class Bikes {
     this.controls.holding = false;
     this.panel.classList.add('on');
     document.body.classList.add('driving');
-    this.sound?.chime('card');
+    this.sound?.play('stand');
     if (!this.told) this.toast(TOUCH ? '按住畫面，往手指的方向騎；放開會慢慢停下來' : '按住畫面，往滑鼠的方向騎；放開會慢慢停下來', 6);
     this.told = true;
   }
@@ -221,7 +221,7 @@ export class Bikes {
       if (!quiet) this.toast('還車成功，謝謝你！', 3);
     } else this.park(c);
     const hero = this.getHero();
-    if (!quiet) this.sound?.chime('card');
+    if (!quiet) this.sound?.play('stand', { rate: 0.9 });
     for (const [a, r] of [[0, -0.62], [0, 0.62], [-0.95, 0], [0.95, 0], [-0.9, -0.6], [-0.9, 0.6], [0, -1.1], [0, 1.1]]) {
       const x = was.x + Math.sin(was.h) * a - Math.cos(was.h) * r;
       const z = was.z + Math.cos(was.h) * a + Math.sin(was.h) * r;

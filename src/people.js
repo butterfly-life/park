@@ -23,6 +23,8 @@ attribute vec4 iLook;  // top, accent (sRGB packed in one number each), clothes 
 attribute vec4 iPose;  // head turn, wave 0..1, talking 0..1, how much it walks 0..1, up to 1.6 when it runs
 attribute vec4 iStep;  // phase of the step, on a bicycle 0..1, phase of the pedals, handlebars -1..1
 attribute vec4 iTrait; // wings spread 0..1, swimming 0..1, phase of the wing beat or of the fins, sitting 0..1
+attribute vec4 iAct;   // stretched + / squashed -, arms -1 back .. 1 up, arms to the front 0..1, upper body bent forward
+attribute vec4 iFeel;  // loose ends: blown up + / down -, both legs + forward / - back, knees drawn up 0..1, leaning over
 uniform float uFolkT;
 varying vec3 vFolk;
 vec3 folkCol(float v) {
@@ -42,7 +44,7 @@ void folkZ(inout vec3 p, inout vec3 n, vec3 o, float a) {
   float c = cos(a), s = sin(a); p -= o;
   p = vec3(p.x * c - p.y * s, p.x * s + p.y * c, p.z) + o; n = vec3(n.x * c - n.y * s, n.x * s + n.y * c, n.z);
 }
-void folkPose(inout vec3 p, inout vec3 n) {
+void folkBody(inout vec3 p, inout vec3 n) {
   int part = int(aInfo.x + 0.5);
   int slot = int(aInfo.y + 0.5);
   int bit = int(aInfo.z + 0.5);
@@ -90,6 +92,10 @@ void folkPose(inout vec3 p, inout vec3 n) {
     folkX(p, n, hip, -a * ride);
     folkZ(p, n, hip, s * 0.3 * sit);
     folkX(p, n, hip, -1.42 * sit + fly * 0.5);              // feet out in front on the ground; drawn up under the tail
+    float low = clamp((${f(HY)} - p.y) / 0.13, 0.0, 1.0);
+    p.y += 0.055 * iFeel.z * low;                           // drawn up, knees out, heels under the body
+    folkZ(p, n, hip, s * (0.34 * iFeel.z + 0.9 * max(0.0, -iAct.x)));
+    folkX(p, n, hip, -0.7 * iFeel.y - 0.75 * iFeel.z - 0.12 * iFeel.x * low);
     p.y += 0.05 * fly;
     if (swim > 0.001) {                                      // legs together, the tail end of the fish
       p.x = mix(p.x, p.x * 0.45, swim);
@@ -121,6 +127,12 @@ void folkPose(inout vec3 p, inout vec3 n) {
     fwd = mix(mix(fwd, -0.12, fly), 0.35 + 0.3 * cos(iTrait.z * 0.5), swim * (1.0 - wave));
     fwd = mix(fwd, -0.55, sit);
     if (fly > 0.001 && bit == 0) p = mix(p, vec3(p.x, ${f(SY)} + (p.y - ${f(SY)}) * 2.0, p.z * (1.4 + 1.1 * along) - 0.03 * along), fly);   // spread, a wing is longer than an arm at rest
+    float free_ = (loose ? 1.0 : 0.3) * (1.0 - fly) * (1.0 - swim) * (1.0 - wave);
+    float up_ = clamp(iAct.y, 0.0, 1.3) * free_;                               // thrown up in the air, and bending like a rope
+    side = mix(side, 2.3, up_) + iFeel.x * (0.35 + 0.75 * along) * free_;
+    fwd = mix(fwd, -0.1, up_) + 0.95 * max(0.0, -iAct.y) * free_ * (0.7 + 0.5 * along);
+    fwd = mix(fwd, -1.55 - 0.25 * along, iAct.z * free_);
+    side = mix(side, 0.2, iAct.z * free_);
     folkZ(p, n, o, s * mix(side, 0.02, ride));
     folkX(p, n, o, mix(fwd, -1.02 + s * iStep.w * 0.16, ride));
   } else if (part == 5) {
@@ -133,6 +145,9 @@ void folkPose(inout vec3 p, inout vec3 n) {
     folkZ(p, n, o, g * 0.075 * cos(iStep.x - 0.5) + sin(t * 0.9) * 0.035 * (1.0 - g));
     folkX(p, n, o, g * (0.075 * sin(2.0 * iStep.x - 1.5) - mix(0.07, 0.16, run)) - 0.1 * ride + iPose.z * 0.07 * sin(t * 5.0));
     folkX(p, n, o, -0.82 * fly - 0.5 * swim);               // lying flat it still looks ahead
+    folkX(p, n, o, -0.72 * iAct.w - 0.1 * iFeel.x);         // and bent forward too
+    folkZ(p, n, o, -0.55 * iFeel.w);
+    p.y += iFeel.x * (0.018 + (bit > 0 ? 0.075 : 0.045) * top);   // hat and ears stay behind for a moment
     folkY(p, n, o, iPose.x + twist * 0.75);                 // it goes on looking ahead while the shoulders turn
     p.x += swim * 0.02 * sin(iTrait.z + 1.2);
   } else if (part == 6) {
@@ -140,6 +155,7 @@ void folkPose(inout vec3 p, inout vec3 n) {
     folkY(p, n, vec3(0.0, ${f(TY)}, ${f(TZ)}), sin(t * 1.6 - d) * 0.14 * (1.0 + d) * (1.0 - g) + g * (0.2 + 0.35 * d) * sin(iStep.x - 0.7 - 1.1 * d));
     folkX(p, n, vec3(0.0, ${f(TY)}, ${f(TZ)}), g * (0.08 + 0.2 * d) * sin(2.0 * iStep.x - 1.2 - 1.0 * d));
     folkX(p, n, vec3(0.0, ${f(TY)}, ${f(TZ)}), -0.95 * fly);  // straight out behind
+    folkX(p, n, vec3(0.0, ${f(TY)}, ${f(TZ)}), -(0.35 + 0.7 * d) * iFeel.x - 0.5 * iAct.w);
     p.x += swim * 0.1 * sin(iTrait.z - 2.2 - d);
   } else if (swim > 0.001) p.x += swim * 0.035 * sin(iTrait.z - 0.2 - 3.0 * (0.45 - p.y));
   // the whole upper body
@@ -150,6 +166,15 @@ void folkPose(inout vec3 p, inout vec3 n) {
   folkZ(p, n, vec3(0.0, 0.1, 0.0), -0.085 * ct * g * (1.0 - 0.5 * run) + 0.018 * sin(t * 0.8) * (1.0 - g) * (1.0 - ride));
   p.x += sway;
   p.y += by;
+  folkX(p, n, vec3(0.0, 0.13, 0.0), iAct.w);
+  folkZ(p, n, vec3(0.0, 0.1, 0.0), iFeel.w);
+}
+void folkPose(inout vec3 p, inout vec3 n) {
+  folkBody(p, n);
+  float q = iAct.x;                                         // soft as a ball: shorter it gets wider, most round the middle
+  p.y *= 1.0 + q;
+  p.xz *= 1.0 - q * (0.35 + 0.55 * smoothstep(0.02, 0.28, p.y) * (1.0 - 0.45 * smoothstep(0.45, 0.85, p.y)));
+  n = normalize(vec3(n.x * (1.0 + q), n.y * (1.0 - q * 0.8), n.z * (1.0 + q)));
 }
 `;
 const folkPatch = {
@@ -205,6 +230,8 @@ export class Herd {
     geo.setAttribute('iPose', (this.pose = buf()));
     geo.setAttribute('iStep', (this.step = buf()));
     geo.setAttribute('iTrait', (this.trait = buf()));
+    geo.setAttribute('iAct', (this.act = buf()));
+    geo.setAttribute('iFeel', (this.feel = buf()));
     this.mesh = new THREE.InstancedMesh(geo, skin, max);
     this.mesh.name = `Animals_${kind}`;
     this.mesh.frustumCulled = false;
@@ -222,6 +249,8 @@ export class Herd {
     this.pose.setXYZW(i, p.turn, p.wave, p.talk, p.gait);
     this.step.setXYZW(i, p.phase, p.ride ?? 0, p.pedal ?? 0, p.steer ?? 0);
     this.trait.setXYZW(i, p.fly ?? 0, p.swim ?? 0, p.flap ?? 0, p.sit ?? 0);
+    this.act.setXYZW(i, p.sq ?? 0, p.arms ?? 0, p.reach ?? 0, p.lean ?? 0);
+    this.feel.setXYZW(i, p.lag ?? 0, p.legs ?? 0, p.tuck ?? 0, p.sway ?? 0);
   }
 
   send() {
@@ -229,6 +258,8 @@ export class Herd {
     this.pose.needsUpdate = true;
     this.step.needsUpdate = true;
     this.trait.needsUpdate = true;
+    this.act.needsUpdate = true;
+    this.feel.needsUpdate = true;
   }
 
   /** where animal i stands: at pos, turned to h, size k; off the ground, tipped forward, leaning (traits.js) about its middle */

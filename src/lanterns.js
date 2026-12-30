@@ -478,7 +478,8 @@ export class Lanterns {
     this.write(text);
     const l = this.launch(this.ready.position, this.pick.color, { mine: true, still: 1.6 });
     this.hidden = 14; // the next one is put on the stand after a while
-    this.sound?.chime('ending');
+    this.sound?.play('match');
+    this.sound?.play('right', { delay: 1.1, rate: 0.75, loud: 0.7 });
     // the visitor stands before the stand, the camera behind them
     const back = new THREE.Vector3().subVectors(this.at, this.stand).setY(0).normalize();
     this.stepTo(this.stand.clone().addScaledVector(back, 1.25), Math.atan2(-back.x, -back.z));

@@ -37,7 +37,7 @@ export const QUESTS = [
     look: { kind: 'bear', top: '#f0b93c', accent: '#7d68c8', wear: ['cap', 'vest', 'flag'] },
     title: '護送紫斑蝶過國道',
     hello: [['你好，我是台灣黑熊小紫。看到我胸前的 V 字了嗎？那就是我的名牌。', 'Hello, I am Xiaozi, a Formosan black bear. See the V on my chest? That is my name tag.'], ['你看馬路那邊！紫斑蝶在山谷裡躲過冬天，現在要往北飛，可是牠們飛得好低，一過國道就被車子撞落。', 'Look over at the road! The purple crows spent the winter in this valley. Now they are heading north, but they fly so low that the cars knock them down.']],
-    ask: ['這裡還沒有防護網，我一隻熊忙不過來。你願意先幫我數蝴蝶，再替牠們開一條安全的路嗎？', 'There is no net here yet, and I cannot do it alone. Will you help me count them, and then make them a safe way across?'],
+    ask: ['這裡還沒有防護網，我一隻熊忙不過來。你願意幫牠們開一條安全的路嗎？', 'There is no net here yet, and I cannot do it alone. Will you help me make them a safe way across?'],
     thanks: ['你看，牠們飛得好高，全部平安過去了！以後這裡都會是這樣。那我問你……', 'Look how high they fly: they all make it! From now on it will stay this way. Now tell me…'],
     quiz: {
       q: ['路邊的防護網，為什麼要架到約 4 公尺高？', 'Why does the net beside the road stand about 4 metres high?'],

@@ -6,10 +6,10 @@ import * as THREE from 'three';
 //   台灣梅花鹿      bounds on in high leaps
 //   石虎            crouches, wriggles and pounces
 //   台灣獼猴        turns a somersault
-//   台灣黑熊        sits down for a rest and looks about
-// ACTS are movements on the spot or along the way: they write lift, pitch, roll, fly, sit… of an animal (people.js draws
-// them). Swim takes an animal over altogether, from the bank and back. Strollers do it (walkers.js), the guides now and then
-// (guides.js), and the visitor with the space bar (character.js).
+//   台灣黑熊        sits down for a rest, pats its belly, gets up and stretches
+// and all of them jump (the space bar). ACTS are movements on the spot or along the way: they write lift, pitch, sq, arms,
+// sit… of an animal (people.js draws them). Swim takes an animal over altogether, from the bank and back. Strollers do it
+// (walkers.js), the guides now and then (guides.js), and the visitor (character.js).
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = THREE.MathUtils.clamp;
@@ -18,97 +18,242 @@ const soft = (k) => ((k = clamp(k, 0, 1)), k * k * (3 - 2 * k));
 const swell = (t, T, a, b) => soft(t / a) * soft((T - t) / b);
 const arc = (k) => 4 * k * (1 - k);
 
-/** T: how long; pace: how much faster it gets on along the road; pose(p, t, T, dt) */
+// ---------------------------------------------------------------- how a movement is drawn (2026-12-30)
+// The user found the jumps and tricks stiff and sent a drawn jump to go by: it gathers itself first, stretches as it goes up,
+// hangs at the top with its arms in the air, drops fast, is squashed on the ground and wobbles back, and arms, ears, hat
+// and tail always come a little after the body. So every act is a few smooth tracks over time (no corners in them), and two
+// springs (springs(), below) let arms and loose ends follow by themselves.
+//   sq      stretched (+) and squashed (-), from the feet      lean    the upper body bends forward, the feet stay
+//   arms    -1 back and down … 1 up in the air (armsTo)         reach   arms stretched out to the front
+//   legs    both legs swing: + forward, - back                 tuck    knees drawn up
+//   sway    the upper body leans to one side                   lag     loose ends blown up (falling) or down (rising)
+
+/** a smooth line through [t, v, t, v, …], level at its peaks, so that it never overshoots */
+function track(...q) {
+  const n = q.length / 2;
+  const T = Array.from({ length: n }, (_, i) => q[i * 2]);
+  const Y = Array.from({ length: n }, (_, i) => q[i * 2 + 1]);
+  const s = T.slice(1).map((t, i) => (Y[i + 1] - Y[i]) / (t - T[i]));
+  const m = T.map((_, i) => (i === 0 || i === n - 1 || s[i - 1] * s[i] <= 0 ? 0 : (2 * s[i - 1] * s[i]) / (s[i - 1] + s[i])));
+  return (t) => {
+    if (t <= T[0]) return Y[0];
+    if (t >= T[n - 1]) return Y[n - 1];
+    let i = 0;
+    while (t > T[i + 1]) i++;
+    const h = T[i + 1] - T[i];
+    const k = (t - T[i]) / h;
+    const a = k * k * (3 - 2 * k);
+    return Y[i] * (1 - a) + Y[i + 1] * a + h * k * (1 - k) * (m[i] * (1 - k) - m[i + 1] * k);
+  };
+}
+
+/** height in the air, k from 0 to 1: up quickly, a moment of hanging, down quickly */
+const hang = (k) => (k <= 0 || k >= 1 ? 0 : 1 - Math.abs(2 * k - 1) ** 2.5);
+
+/** hops one after another: [take-off, landing, height]. Gives { T, sq, lift, k (0..1 in the air, else -1), i } */
+function hops(list, amp = 1, rest = 0.42) {
+  const q = [0, 0];
+  list.forEach(([a, b, h], i) => {
+    const w = amp * Math.min(1.15, 0.55 + h);
+    const gap = i ? a - list[i - 1][1] : a;
+    if (!i) q.push(a - Math.min(0.1, gap * 0.4), -0.25 * w); // gathers itself
+    q.push(a + 0.05, 0.19 * w, a + (b - a) * 0.45, 0.03 * w, b - 0.02, 0.12 * w);
+    const next = list[i + 1];
+    if (next) q.push((b + next[0]) / 2, -0.24 * w);
+    else q.push(b + 0.09, -0.28 * w, b + 0.23, 0.075 * w, b + 0.34, -0.025 * w, b + rest, 0);
+  });
+  const sq = track(...q);
+  return {
+    T: list.at(-1)[1] + rest,
+    sq,
+    at(t) {
+      const i = list.findIndex(([a, b]) => t > a && t < b);
+      if (i < 0) return { i, k: -1, lift: 0 };
+      const [a, b, h] = list[i];
+      const k = (t - a) / (b - a);
+      return { i, k, lift: h * hang(k) };
+    },
+  };
+}
+
+const JUMP = hops([[0.2, 0.8, 0.62]]);
+const J = { lean: track(0, 0, 0.13, 0.2, 0.26, -0.05, 0.55, -0.09, 0.8, 0.02, 0.9, 0.17, 1.12, 0), tuck: track(0, 0, 0.2, 0, 0.42, 0.45, 0.62, 0.3, 0.78, 0) };
+const FLUTTER = hops([[0.18, 1.5, 0.5]], 0.7);
+const BOUND = hops([[0.2, 0.66, 0.4], [0.8, 1.28, 0.46], [1.42, 1.94, 0.52]], 0.9);
+const PRANCE = hops([[0.2, 0.52, 0.2], [0.64, 1.28, 0.62]]);
+const SALMON = hops([[0.2, 0.92, 0.72]]);
+const FLIP = hops([[0.3, 1.08, 0.86], [1.26, 1.46, 0.09]]);
+const POUNCE = hops([[1.26, 1.78, 0.56]]);
+const C = {
+  lean: track(0, 0, 0.32, 0.52, 1.14, 0.58, 1.3, 0.02, 1.62, 0.06, 1.84, 0.42, 2.3, 0),
+  sq: track(0, 0, 0.34, -0.15, 0.95, -0.17, 1.16, -0.29, 1.32, 0.2, 1.52, 0.05, 1.76, 0.1, 1.87, -0.27, 2.02, 0.07, 2.14, -0.02, 2.3, 0),
+  reach: track(0, 0, 0.32, 0.38, 1.16, 0.3, 1.36, 1, 1.76, 0.95, 2.05, 0.25, 2.3, 0),
+  legs: track(0, 0, 1.16, 0, 1.34, -0.85, 1.58, -0.2, 1.76, 0.45, 1.9, 0),
+  pitch: track(1.2, 0, 1.34, -0.3, 1.52, 0.08, 1.74, 0.42, 1.92, 0.12, 2.1, 0),
+};
+const B = {
+  lean: track(0, 0, 0.4, 0.42, 0.72, 0.1, 0.95, -0.14, 1.4, -0.08, 4.5, -0.06, 4.95, 0.62, 5.3, 0.42, 5.62, -0.12, 6.1, -0.05, 6.5, 0),
+  sq: track(0, 0, 0.42, -0.13, 0.7, 0.05, 0.82, -0.2, 0.98, 0.06, 1.12, -0.03, 1.3, 0, 4.5, 0, 5.0, -0.13, 5.5, 0.05, 5.8, 0.13, 6.15, 0.02, 6.5, 0),
+  sit: track(0.36, 0, 0.72, 1, 0.84, 1.14, 1.0, 0.96, 1.14, 1, 4.85, 1, 5.35, 0),
+  drop: track(0.36, 0, 0.72, 1, 4.85, 1, 5.35, 0),
+  reach: track(0, 0, 0.45, 0.42, 0.85, 0.1, 1.5, 0.3, 4.4, 0.3, 4.95, 0.6, 5.4, 0),
+};
+/** arms for a jump: back while it gathers itself, up at the top, down after it has landed */
+const throwArms = (t, a, b, up = 1) => (t < a ? -0.55 * soft(t / Math.max(0.05, a * 0.7)) : t < a + 0.07 ? -0.35 : t < b + 0.05 ? up : 0);
+
+/** T: how long; pace: how much faster it gets on along the road; dash(t): how fast the visitor's own animal gets on by
+ *  itself; pose(p, t, T, dt) */
 export const ACTS = {
+  // the jump of everybody
+  jump: {
+    T: () => JUMP.T, pace: 1,
+    pose(p, t) {
+      const { lift, k } = JUMP.at(t);
+      p.sq = JUMP.sq(t);
+      p.lift = lift;
+      p.armsTo = throwArms(t, 0.2, 0.8);
+      p.lean = J.lean(t);
+      p.tuck = J.tuck(t);
+      p.leap = k >= 0 ? 1 : 0;
+    },
+  },
   fly: {
     T: () => rand(3.8, 5.6), pace: 2.6,
     pose(p, t, T, dt) {
-      const k = swell(t, T, 0.8, 1.2);
-      const beats = t < 1.1 || T - t < 1.1 || (t % 2) < 1.15; // a few wing beats, then a glide
+      const k = swell(t - 0.16, T - 0.3, 0.8, 1.2);
+      const beats = t < 1.1 || T - t < 1.3 || (t % 2) < 1.15; // a few wing beats, then a glide
       p.beat += ((beats ? 1 : 0) - p.beat) * Math.min(1, dt * 7);
       p.flap += dt * (4 + 20 * p.beat);
       p.fly = k;
       p.lift = k * (1.45 + 0.1 * Math.sin(t * 2.3) + 0.06 * p.beat * Math.sin(p.flap));
       p.pitch = 1.02 * k - 0.35 * soft((T - t) / 1.2) * soft(1 - (T - t) / 1.2) * 4 * 0.5;
       p.roll = 0.16 * k * Math.sin(t * 1.3);
+      p.sq = -0.2 * bump(t, 0, 0.12, 0.3) + 0.13 * bump(t, 0.16, 0.3, 0.6) - 0.2 * bump(t, T - 0.24, T - 0.13, T);
     },
   },
   flutter: {
-    T: () => 1.7,
+    T: () => FLUTTER.T,
     pose(p, t, T, dt) {
-      const k = swell(t, T, 0.45, 0.6);
+      const { lift, k } = FLUTTER.at(t);
+      const up = k < 0 ? 0 : soft(k * 5) * soft((1 - k) * 4);
       p.beat = 1;
       p.flap += dt * 25;
-      p.fly = Math.min(1, k * 1.3);
-      p.lift = k * 0.46;
-      p.pitch = 0.22 * k;
+      p.fly = up;
+      p.lift = lift;
+      p.sq = FLUTTER.sq(t);
+      p.pitch = 0.22 * up;
+      p.leap = k >= 0 ? 1 : 0;
     },
   },
+  // three bounds: the legs trail as it goes up and come forward for the ground, the nose goes up and down with them
   bound: {
-    T: () => 2.1, pace: 2.3,
-    pose(p, t, T) {
-      const s = (t / T) * 3;
-      const k = s % 1;
-      p.lift = 0.44 * arc(k);
-      p.pitch = 0.32 * Math.cos(Math.PI * k) * -1 + 0.12;
-      p.leap = 1;
+    T: () => BOUND.T, pace: 2.3, dash: (t) => (t > 0.2 && t < 1.94 ? 3.6 : 0),
+    pose(p, t) {
+      const { lift, k } = BOUND.at(t);
+      const w = boundWave(t);
+      p.lift = lift;
+      p.sq = BOUND.sq(t);
+      p.pitch = 0.27 * w;
+      p.legs = 0.75 * w;
+      p.armsTo = t < 0.2 ? -0.5 : t < 1.94 ? 0.25 - 0.3 * w : 0;
+      p.reach = 0.62 * soft((t - 0.2) / 0.2) * soft((2.05 - t) / 0.25) * (0.75 - 0.25 * w);
+      p.tuck = k < 0 ? 0 : 0.4 * Math.sin(Math.PI * k);
+      p.leap = t > 0.1 && t < 2 ? 1 : 0;
     },
   },
+  // on the spot: a little hop, then a high one with a look round
+  prance: {
+    T: () => PRANCE.T,
+    pose(p, t) {
+      const { lift, k, i } = PRANCE.at(t);
+      p.lift = lift;
+      p.sq = PRANCE.sq(t);
+      p.armsTo = i === 0 ? 0.25 : throwArms(t - 0.44, 0.2, 0.84, 0.85);
+      p.sway = 0.13 * Math.sin(t * 6.2) * soft(t / 0.2) * soft((PRANCE.T - t) / 0.4);
+      p.legs = i === 1 ? -0.55 * Math.cos(Math.PI * k) * Math.sin(Math.PI * k) : 0;
+      p.tuck = k < 0 ? 0 : (i ? 0.7 : 0.3) * Math.sin(Math.PI * k);
+      p.lean = 0.16 * bump(t, 0, 0.12, 0.24) + 0.14 * bump(t, 1.28, 1.38, 1.6);
+      p.leap = k >= 0 ? 1 : 0;
+    },
+  },
+  // low on its paws, the hind end wriggles; then the leap, paws first, and it shakes itself
   pounce: {
-    T: () => 1.9, pace: 1,
-    pace_at: (t) => (t < 0.95 ? 0.12 : t < 1.5 ? 3.4 : 0.6),
+    T: () => 2.35, pace: 1,
+    pace_at: (t) => (t < 1.2 ? 0.05 : t < 1.82 ? 3.6 : 0.3),
+    dash: (t) => (t > 1.26 && t < 1.78 ? 3.4 : 0),
     pose(p, t) {
-      if (t < 0.95) {
-        const k = soft(t / 0.4);
-        p.pitch = 0.42 * k;
-        p.lift = -0.045 * k;
-        p.roll = 0.07 * k * Math.sin(t * 24) * soft((t - 0.35) / 0.2);
-      } else {
-        const k = clamp((t - 0.95) / 0.55, 0, 1);
-        p.lift = 0.5 * arc(k) - 0.045 * (1 - k);
-        p.pitch = 0.5 * Math.cos(Math.PI * k) * -1 * arc(k) + 0.4 * (1 - k) * (1 - k) + 0.25 * arc(clamp((t - 1.5) / 0.4, 0, 1));
-        p.roll = 0;
-        p.leap = k < 1 ? 1 : 0;
-      }
+      const { lift, k } = POUNCE.at(t);
+      p.lift = lift;
+      p.sq = C.sq(t);
+      p.lean = C.lean(t);
+      p.reach = C.reach(t);
+      p.legs = C.legs(t);
+      p.pitch = C.pitch(t);
+      p.sway = 0.15 * Math.sin((t - 0.36) * 19) * soft((t - 0.36) / 0.2) * soft((1.16 - t) / 0.14) + 0.09 * Math.sin((t - 1.95) * 26) * soft((t - 1.95) / 0.08) * soft((2.3 - t) / 0.25);
+      p.leap = k >= 0 ? 1 : 0;
     },
   },
+  // a somersault: rolled up while it turns, opened out for the ground, a small hop with its arms up
   flip: {
-    T: () => 1.25, pace: 1.5,
+    T: () => FLIP.T, pace: 1.2,
     pose(p, t) {
-      const k = clamp((t - 0.3) / 0.72, 0, 1);
-      p.lift = t < 0.3 ? -0.05 * soft(t / 0.3) : 0.62 * arc(k) - 0.05 * (1 - k);
-      p.pitch = 0.2 * soft(t / 0.3) * (1 - k) + Math.PI * 2 * soft(k);
-      p.leap = k > 0 && k < 1 ? 1 : 0;
+      const { lift, k, i } = FLIP.at(t);
+      p.lift = lift;
+      p.sq = FLIP.sq(t);
+      const turn = i === 0 ? clamp((k - 0.1) / 0.78, 0, 1) : 0;
+      p.pitch = Math.PI * 2 * (turn - (0.5 / Math.PI) * Math.sin(Math.PI * 2 * turn) * 0.8);
+      const ball = i === 0 ? soft((k - 0.12) / 0.2) * soft((0.86 - k) / 0.2) : 0;
+      p.tuck = ball;
+      p.legs = 0.9 * ball;
+      p.reach = 0.75 * ball;
+      p.lean = 0.24 * bump(t, 0, 0.2, 0.34) + 0.5 * ball + 0.2 * bump(t, 1.08, 1.17, 1.3);
+      p.armsTo = t < 0.3 ? -0.6 : ball > 0.3 ? 0 : t < 1.1 ? 0.95 : t < 1.2 ? 0.1 : t < 1.62 ? 1 : 0;
+      p.leap = k >= 0 ? 1 : 0;
     },
   },
   leap: {
-    T: () => 1.0,
-    pose(p, t, T) {
-      const k = clamp((t - 0.15) / (T - 0.25), 0, 1);
-      p.lift = 0.55 * arc(k);
-      p.pitch = 1.1 * Math.cos(Math.PI * k) * -1 * Math.sqrt(arc(k));
-      p.swim = Math.sqrt(arc(k));
+    T: () => SALMON.T,
+    pose(p, t) {
+      const { lift, k } = SALMON.at(t);
+      const up = k < 0 ? 0 : Math.sin(Math.PI * k);
+      p.lift = lift;
+      p.sq = SALMON.sq(t);
+      p.pitch = k < 0 ? 0 : -0.95 * Math.cos(Math.PI * k) * soft(up * 1.4);
+      p.swim = soft(up * 1.6);
       p.flap = t * 15;
+      p.armsTo = throwArms(t, 0.2, 0.92, 0.3);
+      p.leap = k >= 0 ? 1 : 0;
     },
   },
+  // looks for a place behind it, drops onto its seat with a wobble, pats its belly, gets up over its knees and stretches
   sit: {
-    T: () => rand(4.5, 6.5), pace: 0,
-    pose(p, t, T) {
-      const k = swell(t, T, 0.7, 0.6);
-      p.sit = k;
-      p.lift = -0.125 * k;
-      p.pitch = -0.1 * k;
+    T: () => 6.5, pace: 0,
+    pose(p, t) {
+      p.sit = B.sit(t);
+      p.lift = -0.125 * B.drop(t);
+      p.lean = B.lean(t);
+      const calm = soft((t - 1.3) / 0.6) * soft((4.6 - t) / 0.5);
+      p.sq = B.sq(t) + 0.018 * calm * Math.sin(t * 2.6);
+      p.sway = 0.07 * calm * Math.sin(t * 1.5);
+      p.reach = B.reach(t) + 0.2 * soft((t - 1.7) / 0.3) * soft((3.5 - t) / 0.3) * Math.abs(Math.sin(t * 6.2));
+      p.armsTo = t > 5.5 && t < 6.1 ? 0.95 : 0;
     },
   },
 };
+/** 0 at a, 1 at b, 0 at c, smooth */
+function bump(t, a, b, c) {
+  return t <= a || t >= c ? 0 : t < b ? soft((t - a) / (b - a)) : soft((c - t) / (c - b));
+}
+/** -1 as a bound takes off, 1 as it comes down, back in between while it is on the ground */
+const boundWave = track(0.08, 0, 0.24, -1, 0.62, 1, 0.84, -1, 1.24, 1, 1.46, -1, 1.9, 1, 2.12, 0);
+
 /** what a kind does on a walk, and standing where it is */
 export const TRICK = { magpie: 'fly', salmon: 'leap', deer: 'bound', cat: 'pounce', macaque: 'flip', bear: 'sit' };
-export const ON_THE_SPOT = { magpie: 'flutter', salmon: 'leap', deer: 'leapUp', cat: 'pounce', macaque: 'flip', bear: 'sit' };
-ACTS.leapUp = { T: () => 0.95, pose: (p, t, T) => ((p.lift = 0.4 * arc(clamp(t / T, 0, 1))), (p.pitch = -0.25 * Math.sin((t / T) * Math.PI * 2)), (p.leap = 1)) };
+export const ON_THE_SPOT = { magpie: 'flutter', salmon: 'leap', deer: 'prance', cat: 'pounce', macaque: 'flip', bear: 'sit' };
 
-const REST = { lift: 0, pitch: 0, roll: 0, fly: 0, swim: 0, sit: 0, leap: 0 };
+const REST = { lift: 0, pitch: 0, roll: 0, fly: 0, swim: 0, sit: 0, leap: 0, sq: 0, lean: 0, armsTo: 0, reach: 0, legs: 0, tuck: 0, sway: 0 };
 /** the fields an animal needs for all this */
-export const traitFields = () => ({ ...REST, flap: 0, beat: 0, act: null });
+export const traitFields = () => ({ ...REST, flap: 0, beat: 0, act: null, arms: 0, armsV: 0, lag: 0, lagV: 0, was: 0, easing: 0 });
 
 /** wait: seconds before it begins */
 export function perform(p, name, wait = 0) {
@@ -120,21 +265,47 @@ export function perform(p, name, wait = 0) {
 
 /** how fast it gets on just now, as a share of its walk */
 export const pace = (p) => (p.act && p.act.t > 0 ? (p.act.pace_at?.(p.act.t) ?? p.act.pace ?? 0) : 1);
+/** units per second the visitor's animal gets on by itself */
+export const dash = (p) => (p.act && p.act.t > 0 ? (p.act.dash?.(p.act.t) ?? 0) : 0);
+
+/** arms, and what hangs loose, follow the body like something on a spring */
+function springs(p, dt) {
+  const v = (p.lift - p.was) / Math.max(dt, 1e-3);
+  p.was = p.lift;
+  const blown = p.act && !p.fly && !p.swim ? clamp(-v * 0.24, -0.75, 1) : 0;
+  if (!p.act && Math.abs(p.arms) + Math.abs(p.armsV) + Math.abs(p.lag) + Math.abs(p.lagV) < 0.004) return void (p.arms = p.armsV = p.lag = p.lagV = 0);
+  for (let left = Math.min(dt, 0.1); left > 0; left -= 1 / 60) {
+    const h = Math.min(left, 1 / 60);
+    p.armsV += ((p.armsTo - p.arms) * 210 - p.armsV * 17) * h;
+    p.arms += p.armsV * h;
+    p.lagV += ((blown - p.lag) * 260 - p.lagV * 15) * h;
+    p.lag += p.lagV * h;
+  }
+}
 
 export function actStep(p, dt) {
   const a = p.act;
-  if (!a) return;
-  a.t += dt;
-  if (a.t < 0) return;
-  if (a.t >= a.T) {
-    Object.assign(p, REST);
-    p.act = null;
-  } else a.pose(p, a.t, a.T, dt);
+  if (a) {
+    a.t += dt;
+    if (a.t >= a.T) {
+      Object.assign(p, REST);
+      p.act = null;
+    } else if (a.t >= 0) a.pose(p, a.t, a.T, dt);
+  } else if (p.easing > 0) {
+    // broken off: back to standing in a moment, not at once
+    p.easing -= dt;
+    const k = p.easing <= 0 ? 0 : Math.exp(-dt * 13);
+    for (const n in REST) p[n] *= k;
+  }
+  springs(p, dt);
 }
 
-export function stopAct(p) {
-  Object.assign(p, REST);
+/** soft: it straightens up in a moment */
+export function stopAct(p, soft_ = false) {
   p.act = null;
+  if (soft_) return void ((p.easing = 0.4), (p.leap = 0), (p.armsTo = 0));
+  Object.assign(p, REST);
+  p.easing = 0;
 }
 
 // ---------------------------------------------------------------- water
@@ -216,6 +387,7 @@ export class Pools {
   }
 
   splash(x, y, z, k = 1) {
+    this.onSplash?.({ x, y, z }, k); // (main.js: one hears it)
     this.ring(x, y, z, 0.9 * k);
     this.ring(x, y, z, 0.55 * k, 0.16);
     for (let i = 0; i < 9 * k && this.dropList.length < DROPS; i++) {

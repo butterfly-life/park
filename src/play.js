@@ -150,6 +150,7 @@ export class Play {
         c.long = box.getSize(v).x / 2 + 0.1;
       }
       this.stream.cars = this.traffic.cars;
+      this.stream.onHit = (p) => this.now?.key === 'maolin' && this.sound?.play('hit', { at: p }); // heard only while one is looking
     }
 
     // ---- the page's elements
@@ -164,7 +165,12 @@ export class Play {
     this.el.querySelector('.leave').addEventListener('click', () => this.leave());
     this.pins = []; // { el, p } things to tap in the scene
     this.hands = new Hands(this); // building, turning, pulling, watering… (hands.js)
+    this.beats = []; // sounds that come again and again (again)
     this.extras = []; // what a scene adds to the park for a while
+    this.badges = []; // { el, at } words and arrows that go along with something in the scene
+    this.help = this.el.querySelector('.guide');
+    this.moving = []; // models that move by themselves (alive)
+    for (const s of this.spots) s.play.setup?.(this);
     this.pools = null; // traits.js: drops of water (main.js sets it)
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Escape' && this.state === 'on') this.leave();
@@ -279,6 +285,8 @@ export class Play {
 
   /** the colours of the zone come back (at the moment its butterflies get what they need) */
   heal() {
+    if (!this.healed) this.sound?.play('heal');
+    this.healed = true;
     this.world?.heal(this.now.key);
   }
 
@@ -289,6 +297,7 @@ export class Play {
 
   /** everything as the zones are now; a script still waiting for a click never goes on */
   reset() {
+    this.healed = false;
     this.tweens = [];
     this.hands.stop();
     this.hands.step(0);
@@ -328,6 +337,69 @@ export class Play {
   clearExtras() {
     for (const f of this.extras) f();
     this.extras = [];
+    for (const b of this.badges) b.el.remove();
+    this.badges = [];
+    this.beats = [];
+    this.guide(null);
+  }
+
+  /** words, an arrow… over a place that moves: at() gives it (or null: not to be seen). drop() takes them away */
+  badge(html, cls, at) {
+    const el = document.createElement('div');
+    el.className = `badge ${cls}`;
+    el.innerHTML = html;
+    this.marks.appendChild(el);
+    const b = { el, at, drop: () => (el.remove(), (this.badges = this.badges.filter((q) => q !== b))) };
+    this.badges.push(b);
+    return b;
+  }
+
+  /** what to do, in pictures: [[svg, words], …]; null: away with it */
+  guide(list) {
+    this.help.innerHTML = (list ?? []).map(([pic, words]) => `<div>${pic}<span>${words}</span></div>`).join('');
+    this.help.style.display = list ? '' : 'none';
+  }
+
+  /** A model that moves by itself, from now on: fn(v, t) shifts a corner v of the parts of these materials. v is counted from
+   *  the object's own place: x east, y up, z south */
+  alive(name, test, fn) {
+    const o = this.part(name);
+    const parts = [];
+    o?.traverse((m) => {
+      if (!m.isMesh || !test.test(m.material.name)) return;
+      const pos = (m.geometry.attributes.position = m.geometry.attributes.position.clone());
+      const at = Float32Array.from({ length: pos.count * 3 }, (_, i) => pos.getComponent((i / 3) | 0, i % 3));
+      pos.setUsage(THREE.DynamicDrawUsage);
+      m.frustumCulled = false;
+      parts.push({ pos, at });
+    });
+    if (parts.length) this.moving.push({ o, parts, fn });
+  }
+
+  /** fn() every so many seconds until the scene ends or the function it gives is called; it keeps time with the models that
+   *  move by themselves (alive), whose fn(v, t) sees the same clock */
+  again(every, fn, shift = 0) {
+    const b = { every, fn, shift, n: Math.floor(((this.age ?? 0) + shift) / every) };
+    this.beats.push(b);
+    return () => (this.beats = this.beats.filter((q) => q !== b));
+  }
+
+  stir(dt) {
+    this.age = (this.age ?? 0) + dt;
+    for (const b of this.beats) {
+      const n = Math.floor((this.age + b.shift) / b.every);
+      if (n !== b.n) (b.n = n), b.fn();
+    }
+    for (const { o, parts, fn } of this.moving) {
+      if (!o.visible || this.camera.position.distanceToSquared(o.getWorldPosition(_v)) > 26 * 26) continue;
+      for (const { pos, at } of parts) {
+        for (let i = 0; i < pos.count; i++) {
+          fn(_v.fromArray(at, i * 3), this.age);
+          pos.setXYZ(i, _v.x, _v.y, _v.z);
+        }
+        pos.needsUpdate = true;
+      }
+    }
   }
 
   /** what the visitor plants keeps its colours, also while the zone round it is still dry (until the scene ends) */
@@ -484,6 +556,10 @@ export class Play {
   }
 
   say(zh, en) {
+    // a line that follows at once (a count) comes without the sound of a card: then one hears what was done
+    const now = performance.now();
+    if (now - (this.said ?? -1e4) > 2200) this.sound?.play('card', { loud: 0.6 });
+    this.said = now;
     this.zh.textContent = zh;
     this.en.textContent = en;
   }
@@ -521,7 +597,6 @@ export class Play {
         if (i) b.className = 'plain';
         b.addEventListener('click', () => {
           this.row.innerHTML = '';
-          this.sound?.chime('card');
           done(i);
         });
         this.row.appendChild(b);
@@ -545,7 +620,7 @@ export class Play {
           el.remove();
           this.pins.splice(this.pins.indexOf(pin), 1);
           n++;
-          this.sound?.chime('card');
+          this.sound?.play('wake');
           hit(i, n);
           if (n === points.length) done();
         });
@@ -565,6 +640,7 @@ export class Play {
     return new Promise((done) => {
       input.oninput = () => {
         const v = Number(input.value);
+        if (v) this.sound?.play('notch', { rate: 0.85 + 0.4 * (v / max) });
         out.textContent = unit(v);
         fn(v);
         if (v >= max) done();
@@ -590,6 +666,8 @@ export class Play {
     if (this.want === 'before' && this.state === 'on') (this.want = null), this.snap('before');
     this.camera.updateMatrixWorld(); // the camera's last word this frame: the buttons are placed with it
     if (this.busy && this.state !== 'out') this.hands.update(dt);
+    for (const b of [...this.badges]) pinTo(b.el, this.busy && this.state !== 'out' ? b.at() : null, this.camera);
+    this.stir(dt);
     for (const p of this.pins) pinTo(p.el, this.state === 'on' ? p.p : null, this.camera);
   }
 

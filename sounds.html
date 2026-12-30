@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>音效試聽</title>
+<style>
+  body { margin: 0; padding: 24px; font: 16px/1.6 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; color: #17403c; background: #eef6f3; }
+  h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 17px; margin: 24px 0 8px; } p { margin: 0; }
+  div { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { font: inherit; font-size: 15px; padding: 8px 14px; border: 1px solid #1f6f66; border-radius: 8px; background: #fff; color: inherit; cursor: pointer; }
+  button:hover { background: #dcefe9; } button.on { background: #1f6f66; color: #fff; }
+  small { opacity: 0.6; }
+</style>
+</head>
+<body>
+<!-- Only for listening while working (npm run dev, then http://127.0.0.1:5173/sounds.html); it is not part of the built site -->
+<h1>音效試聽</h1>
+<p>點一下就聽得到，音量和樂園裡差不多。環境聲會一直播，再點一次停止。不喜歡哪一個，把按鈕上的名字告訴 Claude 就可以改。</p>
+<main></main>
+<script type="module">
+  import { SOUNDS, SR, bake } from './src/foley.js';
+  const GROUPS = {
+    '按鈕和卡片': { press: '一般按鈕', close: '關閉', toggle: '開關', pick: '換角色', card: '卡片出現', page: '翻手冊', map: '打開大地圖', zoom: '地圖縮放', tick: '小滴答', talk: '動物開口', letter: '說話中', no: '不對', right: '答對了', stamp: '蓋章', ending: '任務完成', heal: '顏色回來', whoosh: '出發去別區', open: '到達', patter: '小跑步' },
+    '任務道具': { shutter: '相機快門', focus: '相機對焦', print: '照片送出', can: '拿起澆水壺', pour: '澆水', soak: '喝飽水', lens: '拿起放大鏡', search: '放大鏡翻找', glint: '有東西發亮', found: '找到金色的蛹', pin: '拔掉標本針', wake: '叫醒蝴蝶', wings: '自己飛', creak: '吊籃繩子', aim: '對準屋頂', release: '放下花籃', land: '花籃落地', notch: '年份滑桿' },
+    '任務事件': { flock: '蝴蝶群飛', hit: '紫斑蝶被撞', truck: '工程車來了', cone: '放三角錐', net: '架防護網', plant: '種下植物', vine: '藤蔓長大', sprout: '冒新芽', dig: '鏟土', grow: '神木長大', tree: '樹木長大', crates: '搬走木箱', lid: '打開標本盒', dam: '蓋水庫', flood: '淹水', recede: '水退了', ribbons: '黃絲帶', egg: '卵孵化', knock: '卵裡敲敲', munch: '毛毛蟲吃葉子', silk: '吐絲結蛹', emerge: '羽化', beat: '大翅膀', flit: '蝴蝶飛過' },
+    '地圖上的東西': { fountain: '噴水池', falls: '瀑布', brook: '小溪', lap: '湖水', splash: '跳進水裡', plop: '水滴', car: '車子', train: '小火車', whistle: '火車汽笛', engine: '渡輪', horn: '渡輪鳴笛', putt: '小船', flags: '旗子和帆', burner: '熱氣球點火', wheel: '摩天輪', turbine: '風車', tock: '大時鐘', gears: '轉時針', gong: '報時和寺廟鐘', bell: '單車鈴', tyres: '單車輪胎', spokes: '單車滑行', stand: '牽單車', board: '上船', match: '點天燈', rocket: '煙火升空', boom: '煙火爆開', crackle: '煙火閃爍' },
+    '腳步': { path: '土路', grass: '草地', deck: '木橋', sand: '沙灘' },
+    '自然': { wind: '風', hollow: '高山的風', rustle: '樹葉', far: '遠方的海', wave: '海浪', city: '城市', cicadas: '蟬', bees: '蜜蜂', crickets: '蟋蟀', bulbul: '白頭翁', whiteeye: '綠繡眼', barbet: '五色鳥', dove: '斑鳩', partridge: '竹雞', eagle: '大冠鷲', sparrow: '麻雀', gull: '海鷗', owl: '領角鴞', frogs: '青蛙', treefrog: '樹蛙', gecko: '壁虎' },
+  };
+  let ctx;
+  const on = {};
+  const main = document.querySelector('main');
+  const known = new Set();
+  const play = (name, b) => {
+    ctx ??= new AudioContext();
+    ctx.resume();
+    if (on[name]) return on[name].stop(), delete on[name], b.classList.remove('on');
+    const s = SOUNDS[name];
+    const d = bake(name);
+    const buffer = ctx.createBuffer(1, d.length, SR);
+    buffer.copyToChannel(d, 0);
+    const src = new AudioBufferSourceNode(ctx, { buffer, loop: Boolean(s.loop) });
+    let out = src.connect(new GainNode(ctx, { gain: s.loud * 0.9 }));
+    if (s.soft) out = out.connect(new BiquadFilterNode(ctx, { type: 'lowpass', frequency: s.soft }));
+    out.connect(ctx.destination);
+    src.start();
+    if (s.loop) (on[name] = src), b.classList.add('on');
+  };
+  const section = (title, list) => {
+    main.insertAdjacentHTML('beforeend', `<h2>${title}</h2><div></div>`);
+    for (const [name, zh] of Object.entries(list)) {
+      known.add(name);
+      const b = document.createElement('button');
+      b.innerHTML = `${zh} <small>${name}</small>`;
+      b.onclick = () => play(name, b);
+      main.lastElementChild.append(b);
+    }
+  };
+  for (const [title, list] of Object.entries(GROUPS)) section(title, list);
+  const rest = Object.keys(SOUNDS).filter((n) => !known.has(n));
+  if (rest.length) section('其他', Object.fromEntries(rest.map((n) => [n, n])));
+</script>
+</body>
+</html>

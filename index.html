@@ -23,14 +23,9 @@
 
     <!-- loading, as on the team's website: egg, caterpillar, chrysalis, butterfly -->
     <div id="loading">
-      <div class="ld">
-        <div class="ico">
-          <div class="hop"><img src="ui/egg.webp" alt="" /><img src="ui/larva.webp" alt="" /><img src="ui/pupa.webp" alt="" /><img src="ui/adult.webp" alt="" /></div>
-          <i class="shade"></i>
-        </div>
-        <p class="t">loading<span>.</span><span>.</span><span>.</span></p>
-        <p class="msg" role="status">0%</p>
-      </div>
+      <img class="logo" src="ui/logo.webp" alt="蝶影浮生" />
+      <svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" pathLength="1" /><circle cx="24" cy="24" r="20" pathLength="1" /></svg>
+      <p class="msg" role="status">島上的蝴蝶正在醒來</p>
     </div>
 
     <!-- the opening: what this park is about (docs/08_作品定義與蝴蝶故事.md) -->
@@ -90,6 +85,7 @@
       <div class="head"><span class="name"></span><span class="step" style="display: none"></span><button type="button" class="leave" aria-label="離開">×</button></div>
       <p class="zh" aria-live="polite"></p>
       <p class="en"></p>
+      <div class="guide" style="display: none"></div>
       <div class="hand"></div>
       <div class="cmp" style="display: none"></div>
       <div class="range"><input type="range" min="0" step="1" aria-label="時間" /><output></output></div>
@@ -172,8 +168,12 @@
       </div>
     </div>
 
-    <!-- a jump on the map: a circle opens like a ripple, butterflies cross it, the name of the place (src/travel.js) -->
-    <div id="travel" aria-hidden="true"><div class="page"><div class="flock"></div><div class="card"></div></div></div>
+    <!-- a jump on the map: the visitor's animal runs there (src/travel.js) -->
+    <div id="travel" aria-hidden="true">
+      <div class="page"></div>
+      <div class="card"><h2></h2><p></p><svg class="ring" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" pathLength="1" /><circle cx="24" cy="24" r="20" pathLength="1" /></svg></div>
+      <i class="eye"></i>
+    </div>
 
     <!-- the ending, once every zone card has been seen (src/ending.js; wording in docs/08) -->
     <div id="ending">

@@ -29,3 +29,11 @@ export const MUSIC = {
 /** 網站上線後的網址，例如 'https://my-park.pages.dev'。填了之後，把連結貼到 LINE、Facebook 會出現封面圖。
  *  填完要再執行一次 npm run build，重新上傳 */
 export const SITE_URL = '';
+
+/** 聲音的大小：1 是原本的大小，0 是沒有，2 是兩倍。改一個數字、存檔，就聽得到差別 */
+export const SOUND = {
+  volume: 1, // 全部
+  buttons: 1, // 按鈕、對話
+  missions: 1, // 任務道具、事件、腳步
+  island: 1, // 環境音：風、海、鳥、瀑布、車子……
+};

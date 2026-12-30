@@ -320,6 +320,20 @@ export class DayNight {
     if (this.stay) this.hour = h;
   }
 
+  /** draw something as it looks by day, whatever the time on the island is (travel.js) */
+  asDay(draw) {
+    const now = DAY_BUF.slice();
+    const line = this.post?.uniforms.uLine.value.clone();
+    DAY[0].set(...LOOKS.day.shade.toArray(), 0);
+    DAY[1].set(1, 1, 1, 0);
+    DAY[2].set(...LOOKS.day.high.toArray(), 0);
+    DAY[5].set(0, 0, 0, 0);
+    if (line) this.post.uniforms.uLine.value.copy(LOOKS.day.line);
+    draw();
+    DAY_BUF.set(now);
+    if (line) this.post.uniforms.uLine.value.copy(line);
+  }
+
   /** the light of all lamps on the ground, 0.25 units a cell */
   bake(lights, uplights) {
     const { x0, y0, res, nx, ny } = this.walk;

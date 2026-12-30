@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Herd } from './people.js';
 import { SPECIES } from './animals.js';
-import { traitFields, perform, actStep, stopAct, TRICK, ON_THE_SPOT } from './traits.js';
+import { traitFields, perform, actStep, stopAct, dash, TRICK, ON_THE_SPOT } from './traits.js';
 
 // The visitor (2026-12-28): one of the six animals of animals.js, chosen on the opening card (cast.js), with an orange
 // scarf and a little backpack that nobody else wears. About 0.8 units tall = 1.6 m (1 unit = 2 m, docs/05). Faces local
@@ -48,20 +48,24 @@ export function createCharacter(kind) {
   root.userData.become(kind);
 
   const p = { ...traitFields(), turn: 0, wave: 0, talk: 0, gait: 0, phase: 0, ride: 0, pedal: 0, steer: 0 };
-  /** what its kind does (traits.js): the space bar, or a click on the animal */
+  /** the space bar: everybody jumps; a click on the animal: what only its kind does (traits.js) */
+  root.userData.jump = () => p.ride < 0.05 && perform(p, 'jump');
   root.userData.trick = () => {
-    const name = p.gait > 0.3 ? TRICK[root.userData.kind] : ON_THE_SPOT[root.userData.kind];
-    if (p.ride > 0.05 || !perform(p, name === 'sit' && p.gait > 0.3 ? 'leapUp' : name)) return null;
-    return name;
+    if (p.ride > 0.05) return false;
+    const { kind: k } = root.userData;
+    return perform(p, p.gait > 0.3 ? (k === 'bear' ? 'jump' : TRICK[k]) : ON_THE_SPOT[k]);
   };
+  root.userData.body = p; // (for checking in the console)
+  /** how fast it gets on by itself just now (a pounce, a bound) */
+  root.userData.dash = () => dash(p);
   const HOME = new THREE.Vector3();
   let lookTo = 0;
   let lookTimer = 2;
   /** speed: units per second actually moved this frame; ride: null, or the bicycle's { pedal, steer } */
   root.userData.animate = (dt, speed, ride = null) => {
-    if (ride || (p.sit > 0 && speed > 0.3)) stopAct(p);
+    if (p.act && (ride || (p.act.name === 'sit' && speed > 0.3))) stopAct(p, true);
     actStep(p, dt);
-    if (p.fly || p.swim || p.sit || p.leap) speed = 0;
+    if (p.fly || p.swim || p.sit > 0.05 || p.leap) speed = 0;
     // a round of the legs in 0.6 s walking, 0.43 s running (people.js, folkPose)
     p.phase += dt * (speed > 0.05 ? 6.6 + speed * 1.2 : p.gait > 0.05 ? 5 : 0);
     const run = Math.min(1, Math.max(0, (speed - 3.8) / 2.2));

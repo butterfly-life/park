@@ -25,6 +25,7 @@ import { StoryGuide } from './stories.js';
 import { Ending } from './ending.js';
 import { Minimap } from './minimap.js';
 import { Sound } from './sound.js';
+import { Soundscape } from './soundscape.js';
 import { Play } from './play.js';
 import { Motion } from './motion.js';
 import { People } from './people.js';
@@ -108,6 +109,7 @@ const controls = new Controls(camera, renderer.domElement);
 let stories = null;
 let ending = null; // "你也可以" once every zone card has been seen (src/ending.js)
 let minimap = null; // the whole island in a corner, a click for the big map (src/minimap.js)
+let soundscape = null; // what makes them, and where it stands (src/soundscape.js)
 let sound = null; // wind, sea, running water, birds, footsteps and chimes, all synthesised (src/sound.js)
 let motion = null; // the Ferris wheel, the wind turbines, the 阿里山 train, boats and balloons (src/motion.js)
 let play = null; // the hands-on scene of each zone, the guide's mission (src/play.js, src/plays.js)
@@ -144,7 +146,11 @@ const intro = new Intro(camera, scene, labels, controls, () => {
 // ---------------------------------------------------------------- loading
 const loadingEl = document.getElementById('loading');
 const msg = loadingEl.querySelector('.msg');
+const ring = loadingEl.querySelector('.ring circle:last-child');
+/** k: 0..1 of the island has arrived */
+const loaded = (k) => (ring.style.strokeDashoffset = 1 - Math.max(0.04, k));
 
+const ISLAND_BYTES = 11e6; // about, for a server that does not say
 function loadIsland() {
   const draco = new DRACOLoader().setDecoderPath(`${BASE}draco/`);
   const loader = new GLTFLoader().setDRACOLoader(draco);
@@ -153,7 +159,7 @@ function loadIsland() {
       `${BASE}models/taiwan_park.glb`,
       (gltf) => resolve(gltf.scene),
       (e) => {
-        if (e.total) msg.textContent = `${Math.round((e.loaded / e.total) * 95)}%`;
+        loaded(0.92 * Math.min(1, e.loaded / (e.total || ISLAND_BYTES)));
       },
       reject,
     );
@@ -188,7 +194,7 @@ async function start() {
     json('wings.json'),
     labels.load(`${BASE}data/labels.json`),
   ]);
-  msg.textContent = '蝴蝶就要飛起來了';
+  loaded(0.96);
   await new Promise((r) => setTimeout(r, 30)); // let the message show before the heavy step
   controls.blockers = dressIsland(island);
   const { surfaces } = dressWater(island, wm, water, SKY.horizon.value);
@@ -253,6 +259,7 @@ async function start() {
   ending = new Ending(intro, stories);
   stories.onComplete = () => ending.show();
   sound = new Sound(wm, waterBuf);
+  sound.lawn = lawnBytes; // grass or earth under the feet
   stories.onShow = () => sound.chime('card');
   play = new Play({ scene, island, data: scenes, camera, controls, labels, butterflies, walk: wm, sound, fade: FADE });
   noLines(play.loose.mesh.material);
@@ -275,13 +282,14 @@ async function start() {
   // ---- people, ships, music, bicycles, links and the map (2026-12-27)
   const setHeading = (h, k = 1) => (heading += Math.atan2(Math.sin(h - heading), Math.cos(h - heading)) * k);
   interact = new Interact(camera);
-  travel = new Travel({ controls });
+  travel = new Travel({ controls, sound: () => sound });
   people = new People();
   scene.add(people.group);
   guides = new Guides({ scene, camera, controls, walk: wm, people, play, travel, labels, sound, interact, toast: showToast, noLines, setHeading, goTo: (key) => goTo(places.find((p) => p.key === key)) });
   guides.hero = hero;
   pools = new Pools({ walk: wm, water, sea: sound.seaCells, meshes: surfaces, scene, noLines });
   play.pools = pools;
+  pools.onSplash = (at, k) => sound.play('splash', { at, reach: 26, loud: 0.8 * k, rate: 1.25 - 0.2 * k, group: 'air' });
   walkers = new Walkers({ people, walk: wm, ways, camera, pools });
   walkers.dark = () => daynight.night > 0.6;
   if (scenes.zones._moving?.ships) {
@@ -295,9 +303,11 @@ async function start() {
   const lakeBoat = rides.list.find((r) => r.key === 'lake')?.obj;
   if (lakeBoat) pools.boats.push([lakeBoat, 1.9]);
   lanterns = new Lanterns({ scene, island, data: extras.lantern, walk: wm, interact, daynight, sound, toast: showToast, camera, controls, getHero: () => hero, setHeading, labels });
-  const places = makePlaces(ways, extras, wm);
   bigClock = new BigClock({ island, data: extras.clock, daynight, interact, camera, sound, toSunset: () => goTo(SUNSET) });
+  soundscape = new Soundscape({ sound, trees: plants.userData.trees, flock, motion, ships, traffic: play.traffic, bigClock, daynight, world, island });
+  const places = makePlaces(ways, extras, wm);
   minimap = new Minimap(stories, places, goTo);
+  minimap.onOpen = () => sound.play('map');
   hud = new Hud({ stories, music, sound, daynight, minimap, labels, free });
   stories.calm = places.filter((p) => p.kind !== 'stop' && p.kind !== 'bike').map((p) => ({ x: p.x, z: p.z, r: p.kind === 'sight' ? 12 : 7 }));
   // the mission card leads to the zone's guide, who gives the mission
@@ -309,7 +319,7 @@ async function start() {
   });
   labels.avoid = [...document.querySelectorAll('#play-marks > .chip, #play-marks > .bubble'), document.getElementById('task'), document.getElementById('hud'), document.getElementById('next'), document.getElementById('minimap'), document.getElementById('toast')];
   ending.onShow = () => sound.chime('ending');
-  msg.textContent = '100%';
+  loaded(1);
   ready = true;
   loadingEl.classList.add('done');
   if (params.get('intro') !== '0' && !at && params.get('ending') !== '1') intro.start();
@@ -389,7 +399,7 @@ function makePlaces(ways, extras, wm) {
   return out;
 }
 
-/** off to a place of the map, under a ripple full of butterflies */
+/** off to a place of the map: the visitor's animal runs there (src/travel.js) */
 function goTo(place) {
   if (!place || travel.busy || intro.busy || play.busy || guides.busy || lanterns.busy || rides.busy) return;
   travel.go(place, () => {
@@ -401,7 +411,7 @@ function goTo(place) {
     heading = h;
     controls.snap(hero.position, heading);
     if (stories.open) stories.shut();
-  });
+  }, hero.userData.kind);
 }
 
 start().catch((err) => {
@@ -414,18 +424,17 @@ const clock = new THREE.Clock();
 
 /** the visitor may move and do things */
 const _head = new THREE.Vector3();
-/** the space bar, or a click on the visitor's own animal: it does what its kind does (src/traits.js) */
-function trick() {
+/** the space bar: a jump; a click on the visitor's own animal: what only its kind does (src/traits.js). Without a sound */
+function act(what) {
   if (!ready || !free() || bikes.driving || !stories.enabled) return;
-  const name = hero.userData.trick();
-  if (name) sound.chime('card');
+  hero.userData[what]();
 }
-window.addEventListener('keydown', (e) => e.code === 'Space' && !e.repeat && document.activeElement?.tagName !== 'INPUT' && trick());
+window.addEventListener('keydown', (e) => e.code === 'Space' && !e.repeat && document.activeElement?.tagName !== 'INPUT' && act('jump'));
 renderer.domElement.addEventListener('pointerdown', (e) => {
   if (!ready || e.button !== 0) return;
   _head.copy(hero.position).add({ x: 0, y: 0.42, z: 0 }).project(camera);
   const px = Math.hypot((_head.x * 0.5 + 0.5) * innerWidth - e.clientX, (0.5 - _head.y * 0.5) * innerHeight - e.clientY);
-  if (px < innerHeight * 0.075) trick();
+  if (px < innerHeight * 0.075) act('trick');
 });
 const free = () => !(intro.busy || play.busy || guides.busy || guides.bookOpen || travel.busy || social.open || cast.open || lanterns.busy || bigClock.open || rides.busy);
 
@@ -442,6 +451,9 @@ function step(dt) {
     heading += diff * Math.min(1, dt * 12);
     const dist = (running ? RUN_SPEED : WALK_SPEED) * dt;
     speed = walk.move(hero.position, dir.x * dist, dir.z * dist, dt) / Math.max(dt, 1e-4);
+  } else if (loose && !riding && hero.userData.dash()) {
+    const dist = hero.userData.dash() * dt; // a pounce carries it forward
+    walk.move(hero.position, Math.sin(heading) * dist, Math.cos(heading) * dist, dt);
   }
   if (riding) {
     bikes.update(dt, loose); // the bicycle carries the visitor along
@@ -501,8 +513,12 @@ function step(dt) {
   minimap.update(dt, hero.position, controls.yaw);
   hud.update(dt, hero.position, controls.yaw);
   sound.night = daynight.night;
+  sound.hushed = guides.busy;
+  sound.who = hero.userData.kind;
   if (butterflies) butterflies.awake = 1 - 0.72 * daynight.night; // most of them sleep at night
-  sound.update(dt, intro.busy ? camera.position : hero.position, riding ? 0 : speed, controls.yaw, intro.busy);
+  const ear = intro.busy ? camera.position : play.busy ? play.focus : hero.position;
+  soundscape.update(dt, ear);
+  sound.update(dt, ear, riding ? 0 : speed, controls.yaw, intro.busy);
   music.update(dt, hero.position, controls.yaw, play.busy || guides.busy);
 }
 
@@ -523,6 +539,7 @@ function shoot(what, eye, wide, high = wide) {
 }
 
 function draw() {
+  if (travel?.showing) return void daynight.asDay(() => post.render(travel.stage.scene, travel.stage.camera)); // on the way to another place
   post.render(scene, camera);
   labels.render(camera);
 }
@@ -553,4 +570,4 @@ window.addEventListener('resize', resize);
 resize();
 
 // for checking in the browser console
-window.park = { skip, get rides() { return rides; }, get hud() { return hud; }, get bigClock() { return bigClock; }, goTo, get ready() { return ready; }, scene, camera, controls, renderer, clouds, post, intro, get stories() { return stories; }, get ending() { return ending; }, get minimap() { return minimap; }, get sound() { return sound; }, get play() { return play; }, get motion() { return motion; }, get people() { return people; }, get cast() { return cast; }, get guides() { return guides; }, get walkers() { return walkers; }, get pools() { return pools; }, get ships() { return ships; }, get music() { return music; }, get bikes() { return bikes; }, get social() { return social; }, get travel() { return travel; }, get interact() { return interact; }, get daynight() { return daynight; }, get world() { return world; }, get lanterns() { return lanterns; }, goTo, get hero() { return hero; }, get walk() { return walk; }, get grass() { return grass; }, get butterflies() { return butterflies; }, get petals() { return petals; }, get scatter() { return scatter; } };
+window.park = { skip, get rides() { return rides; }, get hud() { return hud; }, get bigClock() { return bigClock; }, goTo, get ready() { return ready; }, scene, camera, controls, renderer, clouds, post, intro, get stories() { return stories; }, get ending() { return ending; }, get minimap() { return minimap; }, get sound() { return sound; }, get soundscape() { return soundscape; }, get play() { return play; }, get motion() { return motion; }, get people() { return people; }, get cast() { return cast; }, get guides() { return guides; }, get walkers() { return walkers; }, get pools() { return pools; }, get ships() { return ships; }, get music() { return music; }, get bikes() { return bikes; }, get social() { return social; }, get travel() { return travel; }, get interact() { return interact; }, get daynight() { return daynight; }, get world() { return world; }, get lanterns() { return lanterns; }, goTo, get hero() { return hero; }, get walk() { return walk; }, get grass() { return grass; }, get butterflies() { return butterflies; }, get petals() { return petals; }, get scatter() { return scatter; } };

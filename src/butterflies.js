@@ -344,6 +344,7 @@ export class Butterflies {
         b.v.set(rand(-0.6, 0.6), rand(1, 1.8), rand(-0.6, 0.6)).addScaledVector(c.dir, 2.4);
         b.spin = rand(7, 12) * (Math.random() < 0.5 ? 1 : -1);
         st.hits++;
+        st.onHit?.(b.p);
         return;
       }
     }

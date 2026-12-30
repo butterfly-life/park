@@ -108,6 +108,7 @@ export async function loadVegetation(url) {
   const birchMat = data.materials.map((m) => m.name.includes('Birch'));
   const group = new THREE.Group();
   group.name = 'Vegetation';
+  group.userData.trees = [...data.trunk_list, ...data.cone_list.filter((_, i) => i % 3 === 0)].map(([x, y]) => [x, y]); // (soundscape.js: where the woods are)
   const m4 = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const s = new THREE.Vector3();

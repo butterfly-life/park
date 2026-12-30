@@ -36,7 +36,7 @@ export class BigClock {
       b.addEventListener('click', act);
       row.appendChild(b);
     };
-    for (const [name, h] of PRESETS) button(name, () => (daynight.go(h), sound?.chime('card')), true);
+    for (const [name, h] of PRESETS) button(name, () => daynight.go(h), true);
     button('去西海岸看夕陽', () => {
       this.close();
       daynight.go(17.2);

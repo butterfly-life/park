@@ -38,7 +38,6 @@ export class Cast {
     if (kind === this.kind) return;
     this.kind = kind;
     this.mark();
-    this.sound?.()?.chime('card');
     this.onPick(kind);
   }
 
@@ -46,7 +45,7 @@ export class Cast {
     const s = SPECIES[this.kind];
     for (const el of this.rows) {
       for (const b of el.querySelectorAll('button')) b.classList.toggle('on', b.dataset.kind === this.kind);
-      el.querySelector('.fact').innerHTML = `<b>${s.zh}</b>${s.fact[0]}<small>${s.en}: ${s.fact[1]}</small><span class="trick">招牌動作：${s.trick}（按空白鍵，或點一下牠）</span>`;
+      el.querySelector('.fact').innerHTML = `<b>${s.zh}</b>${s.fact[0]}<small>${s.en}: ${s.fact[1]}</small><span class="trick">招牌動作：${s.trick}（點一下牠）・空白鍵：跳躍</span>`;
     }
     this.button.innerHTML = `<img alt="" src="${this.pics[this.kind]}" />換角色`;
   }

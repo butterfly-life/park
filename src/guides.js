@@ -200,15 +200,17 @@ export class Guides {
       this.say(...z.q);
       const pick = order[await this.ask(order.map((i) => z.options[i]), true, true)];
       if (pick === 0) break;
+      this.sound?.play('no', { delay: 0.12 });
       this.say(...z.no);
       await this.ask(['再試一次']);
     }
-    this.sound?.chime('ending');
+    this.sound?.play('right', { delay: 0.1 });
     g.p.waveTo = 1;
     this.say(...z.yes);
     const first = !g.done;
     if (first) this.stamp(g);
     await this.ask([first ? '蓋章！' : '繼續']);
+    if (first) this.sound?.play('stamp');
     g.p.waveTo = 0;
     if (first && this.stamps === this.list.length) {
       this.say(...ALL_DONE);
@@ -278,6 +280,7 @@ export class Guides {
     this.en.textContent = en;
     this.row.innerHTML = '';
     if (this.now) this.now.p.talkTo = 1;
+    this.sound?.voice('talk', this.now?.q.look.kind);
   }
 
   /** buttons; gives the number of the one pressed. choice: more than one way to go on; tall: one under another */
@@ -297,7 +300,6 @@ export class Guides {
             this.typed = Infinity; // the first press shows the whole sentence
             return;
           }
-          this.sound?.chime('card');
           done(i);
         });
         this.row.appendChild(b);
@@ -310,6 +312,7 @@ export class Guides {
     if (on && (this.play.busy || this.travel.busy)) return;
     this.bookOpen = on;
     this.book.classList.toggle('on', on);
+    if (on) this.sound?.play('page', { delay: 0.05 });
     if (on) this.refresh();
   }
 
@@ -372,7 +375,10 @@ export class Guides {
     if (this.state === 'on' && this.text) {
       this.typed = Math.min(this.text.length, this.typed + dt * TYPE);
       const shown = this.text.slice(0, Math.floor(this.typed));
-      if (this.zh.textContent !== shown) this.zh.textContent = shown;
+      if (this.zh.textContent !== shown) {
+        this.zh.textContent = shown;
+        if (this.typed < this.text.length && Math.floor(this.typed) % 2) this.sound?.voice('letter', g.q.look.kind);
+      }
       if (this.typed >= this.text.length) g.p.talkTo = 0;
     }
     if (this.state === 'walk') this.stepUp(dt, g);

@@ -89,6 +89,7 @@ export class Minimap {
     this.want = { ...this.view };
     this.hover = null;
     if (this.big) {
+      this.onOpen?.();
       this.list();
       if (!this.sharp) {
         // the big picture is only fetched when somebody opens the map

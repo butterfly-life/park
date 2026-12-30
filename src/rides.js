@@ -193,7 +193,8 @@ export class Rides {
       this.el.classList.add('on');
       document.body.classList.add('riding');
       this.view(0);
-      this.sound?.chime('card');
+      this.sound?.play('board', { delay: 0.1 });
+      if (r.key === 'ferry') this.sound?.play('horn', { delay: 1.1 });
       if (!this.told) this.toast('按住畫面拖一拖，可以轉頭看風景', 5);
       this.told = true;
       this.place(0, r);
